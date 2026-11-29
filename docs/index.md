@@ -92,7 +92,7 @@ cs_initialize_project(
   CXX_STANDARD 20
   DEFAULT_CONFIG Debug Release
   CUSTOM_CONFIG Paranoid BASED_ON "Debug,Release," POSTFIX "dp"
-  DEFAULT_COMPILE_PROFILES cscmake_default myApp_checks)
+  DEFAULT_COMPILE_PROFILES cscmake_checks_basic myApp_checks)
 
 # every standard library check and UndefinedBehaviorSanitizer in Paranoid
 cs_add_compile_profile_rule(PROFILE myApp_checks CONFIGS Paranoid

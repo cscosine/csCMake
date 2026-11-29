@@ -11,4 +11,4 @@ cs_target_link_libraries(core INTERFACE csSmokeBase::csSmokeBase)
 cs_install_target(core COMPONENT core)
 
 # compile each installed header standalone, with the strict options
-cs_target_check_installed_headers(core COMPILE_PROFILES cscmake_strict_warnings)
+cs_target_check_installed_headers(core COMPILE_PROFILES cscmake_checks_strict)

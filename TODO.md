@@ -47,18 +47,12 @@ The open work of csCMake: one line per item, by area. Done items are removed (th
 Guiding constraint: a core library is stricter than an application, a sample or a tool; the tests and samples of a
 project may be looser than its library.
 
-- [ ] Tiers composed from the shipped profiles, chosen with `DEFAULT_COMPILE_PROFILES` (core: strict warnings,
-  hardening in the debug configurations, sanitizers and clang-tidy in a paranoid one; app: warnings as errors; sample:
-  warnings). The configurations are the project's: a helper taking them (e.g.
-  `cs_add_compile_profile_tier(<name> CORE PARANOID_CONFIGS Paranoid)`) or documented recipes.
 - [ ] Per-target exceptions: `cs_target_exclude_compile_profiles(<target> <profile>...)` (vendored or generated code);
   generated sources (Qt `moc` / `uic`) marked `SKIP_LINTING`.
 - [ ] More profiles: `cscmake_conformance` (MSVC `/Zc:preprocessor /utf-8 /permissive-`), `cscmake_hardening_release`
   (`-D_FORTIFY_SOURCE=3 -fstack-protector-strong -fcf-protection`, MSVC `/sdl /guard:cf`), `cscmake_sanitize_thread`,
   `cscmake_sanitize_undefined_fatal` (`-fno-sanitize-recover=all`), `cscmake_coverage` (GCC `--coverage`, Clang
   source-based) with a report target (gcovr / llvm-cov, HTML + Cobertura) for CI.
-- [ ] More warnings, opt-in: `-Wcast-qual -Wextra-semi -Wundef -Wredundant-decls -Wsuggest-override`, GCC
-  `-Wuseless-cast`; MSVC `/w14287 /we4289 /w14545 /w14546 /w14547 /w14549 /w14555 /w14619`.
 - [ ] Other analyzers as rule fields like `CLANG_TIDY`: `CPPCHECK`, `IWYU`; clang-tidy fixes export
   (`<LANG>_CLANG_TIDY_EXPORT_FIXES_DIR`); MSVC `/analyze`.
 - [ ] clang-tidy matured on a real library first (a profile in a Paranoid or Lint configuration, its `.clang-tidy`),

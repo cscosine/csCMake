@@ -68,22 +68,24 @@ cs_add_compile_profile_rule(PROFILE outer CONFIGS Release PROFILES inner)
     )
 
 
-@pytest.mark.parametrize(
-    ("defaults", "expected"),
-    [
-        (
-            "",
-            "$<$<AND:$<CXX_COMPILER_ID:MSVC>,$<COMPILE_LANGUAGE:C,CXX>>:/MP>;"
-            "$<$<AND:$<CXX_COMPILER_ID:MSVC>,$<COMPILE_LANGUAGE:CXX>>:/Zc:__cplusplus>",
-        ),
-        (" DEFAULT_COMPILE_PROFILES NONE", "value-NOTFOUND"),
-    ],
-)
-def test_default_profiles(tmp_path: Path, defaults: str, expected: str) -> None:
-    result = configure(tmp_path, _body("", defaults=defaults), FILES)
+def test_default_profiles(tmp_path: Path) -> None:
+    """cscmake_checks_basic, with the basic options of the compiler."""
+    result = configure(tmp_path, _body(""), FILES)
 
     assert result.returncode == 0, result.output
-    assert result.reports["COMPILE_OPTIONS"] == expected
+    options = result.reports["COMPILE_OPTIONS"]
+    assert options.startswith(
+        "$<$<AND:$<CXX_COMPILER_ID:MSVC>,$<COMPILE_LANGUAGE:C,CXX>>:/MP>;"
+        "$<$<AND:$<CXX_COMPILER_ID:MSVC>,$<COMPILE_LANGUAGE:CXX>>:/Zc:__cplusplus>;"
+    )
+    assert "-Werror=return-type" in options
+
+
+def test_no_default_profiles(tmp_path: Path) -> None:
+    result = configure(tmp_path, _body("", defaults=" DEFAULT_COMPILE_PROFILES NONE"), FILES)
+
+    assert result.returncode == 0, result.output
+    assert result.reports["COMPILE_OPTIONS"] == "value-NOTFOUND"
 
 
 def test_a_folder_sets_its_own_default_profiles(tmp_path: Path) -> None:
@@ -147,7 +149,7 @@ def test_hardening_levels(tmp_path: Path, profile: str, mode: str) -> None:
 def test_warnings_turn_off_the_compatibility_warnings_on_clang(tmp_path: Path) -> None:
     result = configure(
         tmp_path,
-        _body("", "cs_target_use_compile_profiles(lib cscmake_warnings)\n", " DEFAULT_COMPILE_PROFILES NONE"),
+        _body("", "cs_target_use_compile_profiles(lib cscmake_checks_basic)\n", " DEFAULT_COMPILE_PROFILES NONE"),
         FILES,
     )
 

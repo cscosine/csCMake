@@ -373,9 +373,9 @@ function(_cs_parse_additional_configurations required_cxx_standard)
   endif()
   set(${required_cxx_standard} ${arg_CXX_STANDARD} PARENT_SCOPE)
 
-  # compile profiles of every target of the project (cs_add_library / cs_add_executable): cscmake_default unless given,
-  # NONE for none
-  set(default_profiles cscmake_default)
+  # compile profiles of every target of the project (cs_add_library / cs_add_executable): cscmake_checks_basic unless
+  # given, NONE for none
+  set(default_profiles cscmake_checks_basic)
   if(DEFINED arg_DEFAULT_COMPILE_PROFILES)
     set(default_profiles ${arg_DEFAULT_COMPILE_PROFILES})
   endif()

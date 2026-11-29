@@ -65,7 +65,7 @@ endblock()
 
 ```text
 -- myApp: target app (EXECUTABLE)
---   default compile profiles of the folder: cscmake_default
+--   default compile profiles of the folder: cscmake_checks_basic
 --   install RPATH $ORIGIN/../lib
 -- myApp: app links PRIVATE core
 ```

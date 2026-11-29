@@ -113,7 +113,7 @@ project goes on.
 ## Checking the installed headers
 
 ```cmake
-cs_target_check_installed_headers(core COMPILE_PROFILES cscmake_strict_warnings)
+cs_target_check_installed_headers(core COMPILE_PROFILES cscmake_checks_strict)
 ```
 
 `cs_target_check_installed_headers` compiles each header queued for installation (`*_INSTALL`) on its

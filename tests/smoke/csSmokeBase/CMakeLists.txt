@@ -34,7 +34,7 @@ cs_initialize_project(
   CUSTOM_CONFIG Paranoid
   BASED_ON "Debug,Release,"
   POSTFIX "dp"
-  DEFAULT_COMPILE_PROFILES cscmake_default csSmokeBase_checks
+  DEFAULT_COMPILE_PROFILES cscmake_checks_basic csSmokeBase_checks
 )
 
 add_subdirectory(csSmokeBase)

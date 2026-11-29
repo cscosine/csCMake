@@ -28,7 +28,7 @@ include(modules/csDebug)
 #
 #   ``COMPILE_PROFILES``
 #     Compile profiles of the generated libraries, in addition to the default ones of the project (e.g.
-#     ``cscmake_strict_warnings``).
+#     ``cscmake_checks_strict``).
 #
 #   :Reads: :prop_tgt:`CSCMAKE_SOURCES_TO_INSTALL`, :variable:`CSCMAKE_SOURCE_DIR`
 function(cs_target_check_installed_headers target_name)

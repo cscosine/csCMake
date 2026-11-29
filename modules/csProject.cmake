@@ -56,7 +56,7 @@ include(modules/csMacosDeploymentTarget)
 #     none).
 #
 #   ``DEFAULT_COMPILE_PROFILES``
-#     Compile profiles of every target (default cscmake_default, NONE for none).
+#     Compile profiles of every target (default ``cscmake_checks_basic``, ``NONE`` for none).
 #
 #   ``INSTALL_RPATH``
 #     ``OFF``: no install RPATH set by :command:`cs_add_library` / :command:`cs_add_executable`

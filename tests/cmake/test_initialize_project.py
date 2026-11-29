@@ -147,7 +147,7 @@ def test_the_context_names_the_project_and_the_command(tmp_path: Path) -> None:
     assert result.returncode == 0, result.output
     lines = result.output.splitlines()
     assert "-- [cstest.cs_add_library] cstest: target lib (INTERFACE_LIBRARY)" in lines
-    assert "-- [cstest.cs_add_library]   default compile profiles of the folder: cscmake_default" in lines
+    assert "-- [cstest.cs_add_library]   default compile profiles of the folder: cscmake_checks_basic" in lines
     assert any(line.startswith("-- [cstest.finalize] cstest: finalizing the project") for line in lines)
 
 

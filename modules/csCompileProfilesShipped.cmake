@@ -7,19 +7,19 @@
 # (warnings, warnings as errors, sanitizers, ``/MP``); the C++-only ones (``-Wold-style-cast``, ``/permissive-``,
 # the standard library hardening, ...) not.
 #
-# ``cscmake_default``
-#   MSVC: ``/MP`` (parallel compilation), ``/Zc:__cplusplus``. The default of :command:`cs_initialize_project`.
-#
-# ``cscmake_warnings``
-#   High warning level, the same essential checks on every compiler.
+# ``cscmake_checks_none``, ``cscmake_checks_basic``, ``cscmake_checks_standard``, ``cscmake_checks_strict``
+#   The levels of checks; a project names one in ``DEFAULT_COMPILE_PROFILES`` of :command:`cs_initialize_project`
+#   (``cscmake_checks_basic`` by default). Every level has the basic options of the compiler, MSVC: ``/MP`` (parallel
+#   compilation), ``/Zc:__cplusplus``. ``none`` has nothing else: the level of code that is not to be changed (e.g. a
+#   third-party library built with csCMake). The other levels each turn on the same warnings, a high warning level
+#   with the same essential checks on every compiler, and make some of them errors: ``basic`` the bugs and time sinks
+#   that never get in the way of quick coding (a missing ``return``, initialization order, shadowed names, a missing
+#   ``override``, ...), ``standard`` also the likely bugs (uninitialized variables, implicit fallthrough, ...),
+#   ``strict`` every warning (``-Werror`` / ``/WX``) but those depending on the optimizer (GCC ``-Warray-bounds``,
+#   ``-Wstringop-overflow``, ``-Wmaybe-uninitialized``). The warnings left at a level show what the next one asks.
+#   clang-cl: the warnings, and ``/WX`` in ``strict``.
 #   Clang, AppleClang (also clang-cl): the C++98 compatibility warnings off; clang-cl: the C++20 extensions
 #   warnings off.
-#
-# ``cscmake_warnings_as_errors``
-#   ``-Werror`` / ``/WX``.
-#
-# ``cscmake_strict_warnings``
-#   ``cscmake_warnings`` and ``cscmake_warnings_as_errors``.
 #
 # ``cscmake_sanitize_undefined``, ``cscmake_sanitize_address``
 #   UndefinedBehaviorSanitizer, AddressSanitizer (GCC, Clang, AppleClang on Linux and macOS; AddressSanitizer also
@@ -41,92 +41,7 @@ include(modules/csCompileProfiles)
 
 # The compile profiles shipped with csCMake (README: "Compile profiles").
 function(_cs_add_cscmake_compile_profiles)
-  # every target of a project, unless DEFAULT_COMPILE_PROFILES says otherwise
-  cs_add_compile_profile_rule(PROFILE cscmake_default COMPILERS MSVC LANGUAGES C CXX COMPILE_OPTIONS /MP)
-  cs_add_compile_profile_rule(PROFILE cscmake_default COMPILERS MSVC COMPILE_OPTIONS /Zc:__cplusplus)
-
-  # high warning level, the same essential checks on every compiler
-  cs_add_compile_profile_rule(
-    PROFILE cscmake_warnings
-    FRONTENDS GNU LANGUAGES C CXX
-    COMPILE_OPTIONS
-      -Wall
-      -Wextra
-      -Wpedantic
-      -Wconversion
-      -Wsign-conversion
-      -Wshadow
-      -Wfloat-equal
-      -Winit-self
-      -Wuninitialized
-      -Wunused
-      -Wimplicit-fallthrough
-      -Wcast-align
-      -Wformat=2
-      -Wdouble-promotion
-  )
-  cs_add_compile_profile_rule(
-    PROFILE cscmake_warnings
-    FRONTENDS GNU
-    COMPILE_OPTIONS -Wnon-virtual-dtor -Woverloaded-virtual -Wold-style-cast -Wreorder -Wzero-as-null-pointer-constant
-  )
-  cs_add_compile_profile_rule(
-    PROFILE cscmake_warnings
-    COMPILERS GNU LANGUAGES C CXX
-    COMPILE_OPTIONS -Wlogical-op -Wduplicated-cond -Wduplicated-branches -Wmisleading-indentation
-  )
-  cs_add_compile_profile_rule(PROFILE cscmake_warnings COMPILERS GNU COMPILE_OPTIONS -Wstrict-null-sentinel)
-  # Clang: C++98 compatibility warnings, noise in a project at C++11 or later (on with -Weverything, and with -Wall on
-  # clang-cl, where it means -Weverything)
-  cs_add_compile_profile_rule(
-    PROFILE cscmake_warnings
-    COMPILERS Clang AppleClang
-    COMPILE_OPTIONS -Wno-c++98-compat -Wno-c++98-compat-pedantic
-  )
-  # clang-cl: C++20 extensions used by headers written for MSVC (e.g. an empty variadic macro argument), not reported by
-  # MSVC itself
-  cs_add_compile_profile_rule(
-    PROFILE cscmake_warnings
-    COMPILERS Clang
-    FRONTENDS MSVC
-    COMPILE_OPTIONS -Wno-c++20-extensions
-  )
-  # MSVC and clang-cl (MSVC command line)
-  cs_add_compile_profile_rule(PROFILE cscmake_warnings FRONTENDS MSVC LANGUAGES C CXX COMPILE_OPTIONS /W4)
-  cs_add_compile_profile_rule(PROFILE cscmake_warnings FRONTENDS MSVC COMPILE_OPTIONS /permissive-)
-  # MSVC: warnings off by default even at /W4, the counterparts of the GCC/Clang ones above
-  cs_add_compile_profile_rule(
-    PROFILE cscmake_warnings
-    COMPILERS MSVC
-    COMPILE_OPTIONS
-      # data member initialization order (-Wreorder)
-      /w15038
-      # virtual functions and a non-virtual destructor (-Wnon-virtual-dtor)
-      /w14265
-      # member function hiding a virtual one (-Woverloaded-virtual)
-      /w14263
-      /w14264
-      # narrowing and sign-extending conversions (-Wconversion, -Wsign-conversion)
-      /w14242
-      /w14254
-      /w14826
-      # enumerator not handled in a switch (-Wswitch)
-      /w14062
-      # expression always false
-      /w14296
-      # string literal casts
-      /w14905
-      /w14906
-      # illegal copy-initialization
-      /w14928
-      # thread-unsafe construction of a static local
-      /w14640
-  )
-
-  cs_add_compile_profile_rule(PROFILE cscmake_warnings_as_errors FRONTENDS GNU LANGUAGES C CXX COMPILE_OPTIONS -Werror)
-  cs_add_compile_profile_rule(PROFILE cscmake_warnings_as_errors FRONTENDS MSVC LANGUAGES C CXX COMPILE_OPTIONS /WX)
-
-  cs_add_compile_profile_rule(PROFILE cscmake_strict_warnings PROFILES cscmake_warnings cscmake_warnings_as_errors)
+  _cs_add_cscmake_checks_profiles()
 
   # sanitizers (compile and link)
   cs_add_compile_profile_rule(
@@ -171,6 +86,246 @@ function(_cs_add_cscmake_compile_profiles)
   )
 
   cs_add_compile_profile_rule(PROFILE cscmake_clang_tidy CLANG_TIDY)
+endfunction()
+
+# The levels of checks: cscmake_checks_none, cscmake_checks_basic, cscmake_checks_standard, cscmake_checks_strict. Each
+# has the basic options of the compiler; none nothing else (the level of code not to be changed); the others turn on the
+# same warnings (_cs_add_cscmake_warnings) and make some of them errors: basic E1, standard E1 and E2, strict every one
+# but those depending on the optimizer. No level turns an error of another level back into a warning (no -Wno-error=),
+# but for -Wmaybe-uninitialized, a warning in every level: a target with two levels gets the stricter.
+function(_cs_add_cscmake_checks_profiles)
+  foreach(profile cscmake_checks_none cscmake_checks_basic cscmake_checks_standard cscmake_checks_strict)
+    # MSVC: parallel compilation, the true value of __cplusplus
+    cs_add_compile_profile_rule(PROFILE ${profile} COMPILERS MSVC LANGUAGES C CXX COMPILE_OPTIONS /MP)
+    cs_add_compile_profile_rule(PROFILE ${profile} COMPILERS MSVC COMPILE_OPTIONS /Zc:__cplusplus)
+  endforeach()
+  foreach(profile cscmake_checks_basic cscmake_checks_standard cscmake_checks_strict)
+    _cs_add_cscmake_warnings(${profile})
+  endforeach()
+  foreach(profile cscmake_checks_basic cscmake_checks_standard)
+    _cs_add_cscmake_errors_basic(${profile})
+  endforeach()
+  _cs_add_cscmake_errors_standard(cscmake_checks_standard)
+
+  # strict: every warning is an error, but those depending on the optimizer (false positives in header code inlined at
+  # -O2, e.g. Eigen)
+  cs_add_compile_profile_rule(PROFILE cscmake_checks_strict FRONTENDS GNU LANGUAGES C CXX COMPILE_OPTIONS -Werror)
+  cs_add_compile_profile_rule(
+    PROFILE cscmake_checks_strict
+    COMPILERS GNU LANGUAGES C CXX
+    COMPILE_OPTIONS -Wno-error=array-bounds -Wno-error=stringop-overflow -Wno-error=maybe-uninitialized
+  )
+  cs_add_compile_profile_rule(PROFILE cscmake_checks_strict FRONTENDS MSVC LANGUAGES C CXX COMPILE_OPTIONS /WX)
+endfunction()
+
+# The warnings of every level of checks, added to profile: a high warning level, the same essential checks on every
+# compiler.
+function(_cs_add_cscmake_warnings profile)
+  cs_add_compile_profile_rule(
+    PROFILE ${profile}
+    FRONTENDS GNU LANGUAGES C CXX
+    COMPILE_OPTIONS
+      -Wall
+      -Wextra
+      -Wpedantic
+      -Wconversion
+      -Wsign-conversion
+      -Wshadow
+      -Wfloat-equal
+      -Winit-self
+      -Wuninitialized
+      -Wunused
+      -Wimplicit-fallthrough
+      -Wcast-align
+      -Wcast-qual
+      -Wformat=2
+      -Wundef
+      -Wredundant-decls
+      -Wmissing-declarations
+      -Wdouble-promotion
+  )
+  cs_add_compile_profile_rule(
+    PROFILE ${profile}
+    FRONTENDS GNU
+    COMPILE_OPTIONS
+      -Wnon-virtual-dtor
+      -Woverloaded-virtual
+      -Wsuggest-override
+      -Wold-style-cast
+      -Wreorder
+      -Wzero-as-null-pointer-constant
+      -Wextra-semi
+  )
+  cs_add_compile_profile_rule(
+    PROFILE ${profile}
+    COMPILERS GNU LANGUAGES C CXX
+    COMPILE_OPTIONS -Wlogical-op -Wduplicated-cond -Wduplicated-branches -Wmisleading-indentation
+  )
+  cs_add_compile_profile_rule(PROFILE ${profile} COMPILERS GNU COMPILE_OPTIONS -Wstrict-null-sentinel)
+  cs_add_compile_profile_rule(
+    PROFILE ${profile}
+    COMPILERS Clang AppleClang
+    FRONTENDS GNU LANGUAGES C CXX
+    COMPILE_OPTIONS -Wcomma -Wunreachable-code -Wextra-semi-stmt
+  )
+  # Clang: C++98 compatibility warnings, noise in a project at C++11 or later (on with -Weverything, and with -Wall on
+  # clang-cl, where it means -Weverything)
+  cs_add_compile_profile_rule(
+    PROFILE ${profile}
+    COMPILERS Clang AppleClang
+    COMPILE_OPTIONS -Wno-c++98-compat -Wno-c++98-compat-pedantic
+  )
+  # clang-cl: C++20 extensions used by headers written for MSVC (e.g. an empty variadic macro argument), not reported by
+  # MSVC itself
+  cs_add_compile_profile_rule(PROFILE ${profile} COMPILERS Clang FRONTENDS MSVC COMPILE_OPTIONS -Wno-c++20-extensions)
+  # MSVC and clang-cl (MSVC command line)
+  cs_add_compile_profile_rule(PROFILE ${profile} FRONTENDS MSVC LANGUAGES C CXX COMPILE_OPTIONS /W4)
+  cs_add_compile_profile_rule(PROFILE ${profile} FRONTENDS MSVC COMPILE_OPTIONS /permissive-)
+  # MSVC: warnings off by default even at /W4, the counterparts of the GCC/Clang ones above
+  cs_add_compile_profile_rule(
+    PROFILE ${profile}
+    COMPILERS MSVC
+    COMPILE_OPTIONS
+      # data member initialization order (-Wreorder)
+      /w15038
+      # virtual functions and a non-virtual destructor (-Wnon-virtual-dtor)
+      /w14265
+      # member function hiding a virtual one (-Woverloaded-virtual)
+      /w14263
+      /w14264
+      # string literal casts
+      /w14905
+      /w14906
+      # illegal copy-initialization
+      /w14928
+      # thread-unsafe construction of a static local
+      /w14640
+  )
+  cs_add_compile_profile_rule(
+    PROFILE ${profile}
+    COMPILERS MSVC LANGUAGES C CXX
+    COMPILE_OPTIONS
+      # narrowing and sign-extending conversions (-Wconversion, -Wsign-conversion)
+      /w14242
+      /w14254
+      /w14826
+      # enumerator not handled in a switch (-Wswitch)
+      /w14062
+      # expression always false
+      /w14296
+      # signed / unsigned mismatch in a comparison, a loop control variable used outside its loop
+      /w14287
+      /w14289
+      # expressions without effect, a misused comma
+      /w14545
+      /w14546
+      /w14547
+      /w14549
+      /w14555
+      # unknown warning number in a #pragma warning
+      /w14619
+  )
+endfunction()
+
+# The errors of cscmake_checks_basic (E1), added to profile: bugs and time sinks that never get in the way of quick
+# coding (unused and uninitialized variables are not among them).
+function(_cs_add_cscmake_errors_basic profile)
+  cs_add_compile_profile_rule(
+    PROFILE ${profile}
+    FRONTENDS GNU LANGUAGES C CXX
+    COMPILE_OPTIONS -Werror=return-type -Werror=format-security -Werror=shadow
+  )
+  cs_add_compile_profile_rule(
+    PROFILE ${profile}
+    FRONTENDS GNU
+    COMPILE_OPTIONS -Werror=reorder -Werror=delete-non-virtual-dtor -Werror=suggest-override
+  )
+  cs_add_compile_profile_rule(
+    PROFILE ${profile}
+    COMPILERS GNU LANGUAGES C CXX
+    COMPILE_OPTIONS -Werror=return-local-addr -Werror=sequence-point
+  )
+  cs_add_compile_profile_rule(
+    PROFILE ${profile}
+    COMPILERS Clang AppleClang
+    FRONTENDS GNU LANGUAGES C CXX
+    COMPILE_OPTIONS -Werror=return-stack-address -Werror=unsequenced
+  )
+  cs_add_compile_profile_rule(
+    PROFILE ${profile}
+    COMPILERS MSVC LANGUAGES C CXX
+    COMPILE_OPTIONS
+      # not every path returns a value
+      /we4715
+      # address of a local returned
+      /we4172
+      # shadowed names
+      /we4456
+      /we4457
+      /we4458
+      /we4459
+  )
+  cs_add_compile_profile_rule(PROFILE ${profile} COMPILERS MSVC COMPILE_OPTIONS /we5038)
+endfunction()
+
+# The errors of cscmake_checks_standard (E2), added to profile: likely bugs, each one named (a group as -Werror=all
+# would need a -Wno-error= for the unused names, which would also apply to a target having cscmake_checks_strict).
+function(_cs_add_cscmake_errors_standard profile)
+  cs_add_compile_profile_rule(
+    PROFILE ${profile}
+    FRONTENDS GNU LANGUAGES C CXX
+    COMPILE_OPTIONS
+      -Werror=uninitialized
+      -Werror=implicit-fallthrough
+      -Werror=format
+      -Werror=format-nonliteral
+      -Werror=undef
+      -Werror=cast-align
+  )
+  cs_add_compile_profile_rule(
+    PROFILE ${profile}
+    FRONTENDS GNU
+    COMPILE_OPTIONS -Werror=non-virtual-dtor -Werror=overloaded-virtual
+  )
+  # GCC: -Werror=uninitialized also makes -Wmaybe-uninitialized an error, a warning in every level
+  cs_add_compile_profile_rule(
+    PROFILE ${profile}
+    COMPILERS GNU LANGUAGES C CXX
+    COMPILE_OPTIONS
+      -Werror=logical-op
+      -Werror=duplicated-cond
+      -Werror=duplicated-branches
+      -Wno-error=maybe-uninitialized
+  )
+  cs_add_compile_profile_rule(
+    PROFILE ${profile}
+    COMPILERS Clang AppleClang
+    FRONTENDS GNU LANGUAGES C CXX
+    COMPILE_OPTIONS -Werror=comma
+  )
+  cs_add_compile_profile_rule(
+    PROFILE ${profile}
+    COMPILERS MSVC
+    COMPILE_OPTIONS /we4265 /we4263 /we4264 /we4905 /we4906 /we4928 /we4640
+  )
+  cs_add_compile_profile_rule(
+    PROFILE ${profile}
+    COMPILERS MSVC LANGUAGES C CXX
+    COMPILE_OPTIONS
+      # uninitialized local variables
+      /we4700
+      /we4701
+      /we4062
+      /we4296
+      /we4287
+      /we4289
+      /we4545
+      /we4546
+      /we4547
+      /we4549
+      /we4555
+      /we4619
+  )
 endfunction()
 
 _cs_add_cscmake_compile_profiles()

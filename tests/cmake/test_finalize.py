@@ -66,8 +66,8 @@ def test_the_folder_variables_are_the_ones_where_the_target_is_created(tmp_path:
             'get_target_property(value sub_lib CSCMAKE_COMPILE_PROFILES)\ncstest_report(profiles "${value}")\n'
         )
     )
-    sub = "set(CSCMAKE_DEFAULT_COMPILE_PROFILES cscmake_warnings)\ncs_add_library(sub_lib INTERFACE)\n"
+    sub = "set(CSCMAKE_DEFAULT_COMPILE_PROFILES cscmake_checks_standard)\ncs_add_library(sub_lib INTERFACE)\n"
     result = configure(tmp_path, body, {"sub/CMakeLists.txt": sub})
 
     assert result.returncode == 0, result.output
-    assert result.reports["profiles"] == "cscmake_warnings"
+    assert result.reports["profiles"] == "cscmake_checks_standard"

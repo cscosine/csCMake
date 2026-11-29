@@ -92,13 +92,22 @@ cs_initialize_project(
 
 ## Compile profiles
 
-Shipped: `cscmake_default` (the default), `cscmake_warnings`, `cscmake_warnings_as_errors`,
-`cscmake_strict_warnings` (= both), `cscmake_sanitize_undefined`, `cscmake_sanitize_address`,
-`cscmake_hardening_fast`, `cscmake_hardening_debug`, `cscmake_clang_tidy`. A project defines its own policy profile
-from them, by configuration / compiler / platform:
+Shipped: the levels of checks `cscmake_checks_none` / `cscmake_checks_basic` / `cscmake_checks_standard` /
+`cscmake_checks_strict` (each with the MSVC basics `/MP`, `/Zc:__cplusplus`), `cscmake_sanitize_undefined`, `cscmake_sanitize_address`, `cscmake_hardening_fast`,
+`cscmake_hardening_debug`, `cscmake_clang_tidy`. The default of `cs_initialize_project`: `cscmake_checks_basic`.
+
+Levels: every level turns on the same warnings; a level decides which are errors. `basic` (the default, anything):
+bugs and time sinks (missing `return`, member init order, shadowed names, missing `override`, address of a local
+returned, `i = i++`); `standard` (applications, tests): also likely bugs (uninitialized reads, implicit fallthrough,
+non-virtual destructor, `#if` on an undefined macro, ...); `strict` (libraries with a stable API): every warning
+(conversions, old-style casts, unused, ...). Fix a level's errors in the code (`override`, rename the shadowing
+name, `static_cast`), never by lowering the level of a library. Third-party code built with csCMake:
+`DEFAULT_COMPILE_PROFILES cscmake_checks_none` (no checks, declared). Every warning at once: `cmake --build ... -- -k 0`.
+
+A project defines its own policy profile from them, by configuration / compiler / platform:
 
 ```cmake
-cs_add_compile_profile_rule(PROFILE myApp_policy PROFILES cscmake_default cscmake_strict_warnings)
+cs_add_compile_profile_rule(PROFILE myApp_policy PROFILES cscmake_checks_standard)
 cs_add_compile_profile_rule(PROFILE myApp_policy CONFIGS Debug Paranoid PROFILES cscmake_hardening_debug)
 cs_add_compile_profile_rule(PROFILE myApp_policy CONFIGS Paranoid PROFILES cscmake_sanitize_undefined cscmake_sanitize_address)
 cs_initialize_project(... DEFAULT_COMPILE_PROFILES myApp_policy)

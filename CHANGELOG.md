@@ -7,17 +7,33 @@ package, the documentation): GitHub Releases of this repository. How a release i
 
 ## v1.2.0 (unreleased)
 
+- **Changed, breaking: levels of checks replace the warning profiles and `cscmake_default`.** A project names one
+  level; every level has the MSVC basics of `cscmake_default` (`/MP`, `/Zc:__cplusplus`). `cscmake_checks_none`: nothing
+  else (code not to be changed); `cscmake_checks_basic`, `cscmake_checks_standard`, `cscmake_checks_strict` turn on the same warnings (the former `cscmake_warnings` set plus
+  `-Wcast-qual -Wundef -Wredundant-decls -Wmissing-declarations -Wsuggest-override -Wextra-semi`, Clang `-Wcomma
+  -Wunreachable-code -Wextra-semi-stmt`, more MSVC ones) and make more of them errors at each level: `basic` the bugs
+  and time sinks (a missing `return`, initialization order, shadowed names, a missing `override`, ...), `standard`
+  also the likely bugs (uninitialized reads, implicit fallthrough, ...), `strict` every warning but GCC's
+  optimizer-dependent ones (`-Warray-bounds`, `-Wstringop-overflow`, `-Wmaybe-uninitialized`). The default of
+  `cs_initialize_project` is now `cscmake_checks_basic`: every project gets the `basic` errors
+  ([Compile profiles](docs/user/compile-profiles.md#levels-of-checks)). A minor version, not a major: the removed
+  profiles are used by cscosine projects only, which move with this release. What to change in a project:
+  - `cscmake_default` is removed: drop it where it comes with a level, and replace it by a level where it is alone
+    (`cscmake_checks_none` for code that is not to be changed, e.g. a third-party library built with csCMake);
+  - `cscmake_strict_warnings` → `cscmake_checks_strict`; `cscmake_warnings` → `cscmake_checks_standard` (its warnings
+    are now partly errors) or `cscmake_checks_basic`; `cscmake_warnings_as_errors` → `cscmake_checks_strict`;
+  - fix the new errors in the code: `override` on overriding functions (clang-tidy `modernize-use-override --fix`),
+    a shadowing name renamed (GCC: also a constructor parameter named as a data member), ...
 - **New**: position independent code by default. `cs_add_library` / `cs_add_executable` set `POSITION_INDEPENDENT_CODE`
   `ON` on the static and object libraries and the executables (`-fPIC`, PIE: `-fPIE` and `-pie` on Linux), so a static
   library of a project can be linked into a shared library. Off with the cache variable
   `CSCMAKE_POSITION_INDEPENDENT_CODE` (default `ON`), a folder variable of the same name, or the target property; a
   project setting `CMAKE_POSITION_INDEPENDENT_CODE` keeps its value ([Targets](docs/user/targets.md)). Nothing to
   change in a project.
-- **Changed**: `cscmake_warnings` (and so `cscmake_strict_warnings`) no longer passes `-Wnull-dereference`, on any
-  compiler. GCC 13 reports it as a false positive in optimised code inlined from Eigen (e.g. a `float` 4x4 product
-  inside `isZero()`), an error under `cscmake_strict_warnings`. Null dereferences: `cscmake_sanitize_undefined` and
-  `cscmake_clang_tidy`. Nothing to change in a project; one that wants the warning adds it with a rule of its own
-  profile.
+- **Changed**: `-Wnull-dereference` is not among the warnings any more (in 1.1.0: `cscmake_warnings`), on any
+  compiler. GCC 13 reports it as a false positive in optimized code inlined from Eigen (e.g. a `float` 4x4 product
+  inside `isZero()`), an error with warnings as errors. Null dereferences: `cscmake_sanitize_undefined` and
+  `cscmake_clang_tidy`. A project that wants the warning adds it with a rule of its own profile.
 
 ## v1.1.0 (2026-11-23)
 
