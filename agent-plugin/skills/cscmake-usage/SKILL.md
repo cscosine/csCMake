@@ -54,6 +54,7 @@ presets (cache variables, per OS values, own folders): the levels of
 | Need | Use | Not |
 |---|---|---|
 | a library / executable | `cs_add_library`, `cs_add_executable` (same arguments as CMake) | `add_library`: not registered, not finalized |
+| `-fPIC` / PIE | nothing: static and object libraries and executables are position independent (off: `-DCSCMAKE_POSITION_INDEPENDENT_CODE=OFF`) | `set(CMAKE_POSITION_INDEPENDENT_CODE ON)` |
 | sources; headers to install | `cs_target_sources(t PRIVATE a.cpp PRIVATE_INSTALL a.hpp)` | `install(FILES ...)` |
 | include `<myApp/core/x.hpp>` | link `<namespace>::cscmake_base_include` (headers are included by their path from the project folder) | `target_include_directories` |
 | a package dependency | `cs_find_package(<target> PUBLIC\|PRIVATE <find_package args>)` after the target exists | plain `find_package`: not propagated, no checks (macOS target, Qt) |

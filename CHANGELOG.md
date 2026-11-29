@@ -5,8 +5,14 @@ package, the documentation): GitHub Releases of this repository. How a release i
 [Releasing](docs/contributing/releasing.md). What a project can rely on between releases:
 [Compatibility](docs/user/compatibility.md).
 
-## v1.1.1 (unreleased)
+## v1.2.0 (unreleased)
 
+- **New**: position independent code by default. `cs_add_library` / `cs_add_executable` set `POSITION_INDEPENDENT_CODE`
+  `ON` on the static and object libraries and the executables (`-fPIC`, PIE: `-fPIE` and `-pie` on Linux), so a static
+  library of a project can be linked into a shared library. Off with the cache variable
+  `CSCMAKE_POSITION_INDEPENDENT_CODE` (default `ON`), a folder variable of the same name, or the target property; a
+  project setting `CMAKE_POSITION_INDEPENDENT_CODE` keeps its value ([Targets](docs/user/targets.md)). Nothing to
+  change in a project.
 - **Changed**: `cscmake_warnings` (and so `cscmake_strict_warnings`) no longer passes `-Wnull-dereference`, on any
   compiler. GCC 13 reports it as a false positive in optimised code inlined from Eigen (e.g. a `float` 4x4 product
   inside `isZero()`), an error under `cscmake_strict_warnings`. Null dereferences: `cscmake_sanitize_undefined` and

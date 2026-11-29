@@ -20,9 +20,28 @@ cs_add_executable(myTool main.cpp)
 - its compile profiles start with the default ones of its folder (`CSCMAKE_DEFAULT_COMPILE_PROFILES`), and on Linux
   and macOS it gets an install RPATH ([Installed packages](install.md)), from the values of the folder variables
   when the target is created, as CMake does with its own `CMAKE_<X>` variables;
+- a static or object library and an executable get position independent code (below);
 - it is finalized with the project.
 
 An `ALIAS` is not registered: it is only another name.
+
+### Position independent code
+
+The static and object libraries of a csCMake project are compiled as position independent code (`-fPIC` on Linux), so
+a shared library can link them: without it, the link fails with "recompile with -fPIC". The executables are position
+independent executables (PIE: `-fPIE`, linked with `-pie`), which the operating system loads at a random address. The
+cost is negligible on x86-64 and arm64; shared and module libraries are position independent anyway; no effect with
+MSVC, and on macOS all code is position independent already.
+
+| To turn it off for | Write |
+|---|---|
+| a build | `-DCSCMAKE_POSITION_INDEPENDENT_CODE=OFF` (a cache variable, default `ON`) |
+| the targets of a folder | `set(CSCMAKE_POSITION_INDEPENDENT_CODE OFF)` in that folder, before their `cs_add_*` |
+| one target | `set_target_properties(<target> PROPERTIES POSITION_INDEPENDENT_CODE OFF)` after its `cs_add_*` |
+
+A project setting `CMAKE_POSITION_INDEPENDENT_CODE` keeps its value. The PIE link options come from CMake's
+`check_pie_supported()`, called by `cs_add_executable`: its result applies to every executable of the build tree that
+has `POSITION_INDEPENDENT_CODE` set, the targets of other projects in the same build included.
 
 ## Sources and installed headers
 

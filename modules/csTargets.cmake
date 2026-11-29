@@ -12,6 +12,14 @@
 include_guard(GLOBAL)
 include(modules/csDebug)
 include(modules/csInternal)
+include(CheckPIESupported)
+
+set(
+  CSCMAKE_POSITION_INDEPENDENT_CODE
+  ON
+  CACHE BOOL
+  "csCMake: position independent code for the static and object libraries and the executables of the projects"
+)
 
 #.rst:
 # .. command:: cs_add_library
@@ -23,9 +31,16 @@ include(modules/csInternal)
 #     cs_add_library(<target> <add_library arguments>...)
 #
 #   The library gets the output name postfix of each configuration, the MSVC runtime library of the project, its compile
-#   profiles (:prop_tgt:`CSCMAKE_COMPILE_PROFILES`, from :variable:`CSCMAKE_DEFAULT_COMPILE_PROFILES`) and its install
-#   RPATH, and is registered in the project: finalized with it at the end of the ``CMakeLists.txt`` of
-#   :command:`cs_initialize_project`. An ALIAS is created as with :command:`add_library` and not registered.
+#   profiles (:prop_tgt:`CSCMAKE_COMPILE_PROFILES`, from :variable:`CSCMAKE_DEFAULT_COMPILE_PROFILES`), position
+#   independent code and its install RPATH, and is registered in the project: finalized with it at the end of the
+#   ``CMakeLists.txt`` of :command:`cs_initialize_project`. An ALIAS is created as with :command:`add_library` and not
+#   registered.
+#
+#   Position independent code: a static or object library gets :prop_tgt:`POSITION_INDEPENDENT_CODE` ``ON`` (``-fPIC``
+#   on Linux), so it can be linked into a shared library; shared and module libraries have it from CMake already. Not
+#   set when the project sets :variable:`CMAKE_POSITION_INDEPENDENT_CODE` (its value wins), or when
+#   :variable:`CSCMAKE_POSITION_INDEPENDENT_CODE` is ``OFF``; a :prop_tgt:`POSITION_INDEPENDENT_CODE` the project sets
+#   on the target afterwards replaces it. No effect with MSVC; on macOS the code is position independent anyway.
 #
 #   Install RPATH (Linux, macOS): an executable or a shared or module library finds, once installed, the shared
 #   libraries installed in the ``lib/`` of its package, wherever the install folder is moved. Not set when
@@ -40,8 +55,9 @@ include(modules/csInternal)
 #     The other arguments of :command:`add_library`: the type (``STATIC``, ``SHARED``, ``INTERFACE``, ``OBJECT``, ...),
 #     the sources, or ``ALIAS <target>``.
 #
-#   :Reads: :variable:`CSCMAKE_DEFAULT_COMPILE_PROFILES`, :variable:`CSCMAKE_INSTALL_RPATH`
-#   :Writes: :prop_tgt:`CSCMAKE_COMPILE_PROFILES`, :prop_tgt:`INSTALL_RPATH`
+#   :Reads: :variable:`CSCMAKE_DEFAULT_COMPILE_PROFILES`, :variable:`CSCMAKE_INSTALL_RPATH`,
+#     :variable:`CSCMAKE_POSITION_INDEPENDENT_CODE`, :variable:`CMAKE_POSITION_INDEPENDENT_CODE`
+#   :Writes: :prop_tgt:`CSCMAKE_COMPILE_PROFILES`, :prop_tgt:`POSITION_INDEPENDENT_CODE`, :prop_tgt:`INSTALL_RPATH`
 function(cs_add_library target_name)
   _cs_message_context(cs_add_library)
   add_library("${target_name}" ${ARGN})
@@ -57,8 +73,13 @@ endfunction()
 #
 #     cs_add_executable(<target> <add_executable arguments>...)
 #
-#   As :command:`cs_add_library`: output name postfixes, MSVC runtime library, compile profiles, install RPATH,
-#   registered in the project.
+#   As :command:`cs_add_library`: output name postfixes, MSVC runtime library, compile profiles, position independent
+#   code, install RPATH, registered in the project.
+#
+#   Position independent executable (PIE, the condition for address space layout randomization): compiled with
+#   ``-fPIE`` and linked with ``-pie`` where the linker supports it (:command:`check_pie_supported`, whose result makes
+#   CMake honour :prop_tgt:`POSITION_INDEPENDENT_CODE` at link time for every executable of the build tree). Not set
+#   in the same cases as the libraries.
 #
 #   ``<target>``
 #     The name of the executable.
@@ -66,8 +87,9 @@ endfunction()
 #   ``<add_executable arguments>``
 #     The other arguments of :command:`add_executable`: the sources, or ``ALIAS <target>``.
 #
-#   :Reads: :variable:`CSCMAKE_DEFAULT_COMPILE_PROFILES`, :variable:`CSCMAKE_INSTALL_RPATH`
-#   :Writes: :prop_tgt:`CSCMAKE_COMPILE_PROFILES`, :prop_tgt:`INSTALL_RPATH`
+#   :Reads: :variable:`CSCMAKE_DEFAULT_COMPILE_PROFILES`, :variable:`CSCMAKE_INSTALL_RPATH`,
+#     :variable:`CSCMAKE_POSITION_INDEPENDENT_CODE`, :variable:`CMAKE_POSITION_INDEPENDENT_CODE`
+#   :Writes: :prop_tgt:`CSCMAKE_COMPILE_PROFILES`, :prop_tgt:`POSITION_INDEPENDENT_CODE`, :prop_tgt:`INSTALL_RPATH`
 function(cs_add_executable target_name)
   _cs_message_context(cs_add_executable)
   add_executable("${target_name}" ${ARGN})
@@ -75,8 +97,9 @@ function(cs_add_executable target_name)
 endfunction()
 
 # Register target_name in the project (unless it is an ALIAS): output name postfix of each configuration, MSVC runtime
-# library, namespace; the values of the folder variables of the target (compile profiles, install RPATH) are taken now,
-# as CMake does with CMAKE_<X> -> <X>, so that the finalization at the end of the project reads target properties only.
+# library, namespace; the values of the folder variables of the target (compile profiles, position independent code,
+# install RPATH) are taken now, as CMake does with CMAKE_<X> -> <X>, so that the finalization at the end of the project
+# reads target properties only.
 # Fails if cs_initialize_project was not called.
 #
 # Reads:
@@ -127,7 +150,37 @@ function(_cs_add_target_to_project_targets target_name)
   # the default compile profiles of the folder first, then the ones of cs_target_use_compile_profiles
   set_property(TARGET ${target_name} PROPERTY CSCMAKE_COMPILE_PROFILES ${CSCMAKE_DEFAULT_COMPILE_PROFILES})
   message(DEBUG "default compile profiles of the folder: ${CSCMAKE_DEFAULT_COMPILE_PROFILES}")
+  _cs_set_position_independent_code(${target_name})
   _cs_set_install_rpath(${target_name})
+endfunction()
+
+# Position independent code on target_name, a static or object library or an executable (shared and module libraries
+# have it from CMake); for an executable, the check that makes CMake add the PIE link options (cached in the build
+# tree). Not when the project sets CMAKE_POSITION_INDEPENDENT_CODE (the target got that value from CMake) or
+# CSCMAKE_POSITION_INDEPENDENT_CODE is OFF.
+#
+# Reads:
+#
+# * variable CMAKE_POSITION_INDEPENDENT_CODE, CSCMAKE_POSITION_INDEPENDENT_CODE
+#
+# Writes:
+#
+# * target property POSITION_INDEPENDENT_CODE
+# * cache variable CMAKE_<LANG>_LINK_PIE_SUPPORTED, CMAKE_<LANG>_LINK_NO_PIE_SUPPORTED (check_pie_supported)
+function(_cs_set_position_independent_code target_name)
+  if(DEFINED CMAKE_POSITION_INDEPENDENT_CODE OR NOT CSCMAKE_POSITION_INDEPENDENT_CODE)
+    return()
+  endif()
+  get_target_property(target_type ${target_name} TYPE)
+  if(NOT target_type MATCHES "^(STATIC_LIBRARY|OBJECT_LIBRARY|EXECUTABLE)$")
+    return()
+  endif()
+  message(DEBUG "position independent code")
+  set_property(TARGET ${target_name} PROPERTY POSITION_INDEPENDENT_CODE ON)
+  if(target_type STREQUAL "EXECUTABLE")
+    # the enabled languages, each checked once per build tree
+    check_pie_supported()
+  endif()
 endfunction()
 
 # Finalize target_name with its project (_cs_finalize_project): apply its compile profiles; links added afterwards
@@ -161,6 +214,15 @@ function(cs_get_project_targets output_variable_name)
 endfunction()
 
 #.rst:
+# Variables
+# ^^^^^^^^^
+#
+# .. variable:: CSCMAKE_POSITION_INDEPENDENT_CODE
+#
+#   Cache variable, default ``ON``: :command:`cs_add_library` / :command:`cs_add_executable` set
+#   :prop_tgt:`POSITION_INDEPENDENT_CODE` on the static and object libraries and the executables. ``OFF``
+#   (``-DCSCMAKE_POSITION_INDEPENDENT_CODE=OFF``, or a normal variable of a folder, before its targets): not set.
+#
 # Target properties
 # ^^^^^^^^^^^^^^^^^
 #
