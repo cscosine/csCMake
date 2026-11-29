@@ -87,7 +87,12 @@ not run it: csCMake prints a warning.
 | C++98 compatibility (off) | Clang, AppleClang, clang-cl: `-Wno-c++98-compat -Wno-c++98-compat-pedantic` | |
 | C++20 extensions (off) | | clang-cl: `-Wno-c++20-extensions` |
 | uninitialized, unused, format | `-Winit-self -Wuninitialized -Wunused -Wformat=2` | |
-| other | `-Wfloat-equal -Wcast-align -Wnull-dereference`; GCC: `-Wlogical-op -Wduplicated-cond -Wduplicated-branches -Wmisleading-indentation -Wstrict-null-sentinel` | `/w14296 /w14905 /w14906 /w14928 /w14640` |
+| other | `-Wfloat-equal -Wcast-align`; GCC: `-Wlogical-op -Wduplicated-cond -Wduplicated-branches -Wmisleading-indentation -Wstrict-null-sentinel` | `/w14296 /w14905 /w14906 /w14928 /w14640` |
+
+Null pointer dereferences are not a warning: GCC's `-Wnull-dereference` reports false positives in optimised code
+inlined from header libraries (e.g. Eigen), errors under `cscmake_strict_warnings`. They are found at run time by
+`cscmake_sanitize_undefined` and statically by `cscmake_clang_tidy` (the `clang-analyzer-core.NullDereference` check,
+on unless the project's `.clang-tidy` turns it off).
 
 A project adds its own checks with more rules on its own profile, and silences one with a rule adding `-Wno-...` /
 `/wd....`.

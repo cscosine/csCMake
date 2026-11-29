@@ -63,7 +63,6 @@ function(_cs_add_cscmake_compile_profiles)
       -Wimplicit-fallthrough
       -Wcast-align
       -Wformat=2
-      -Wnull-dereference
       -Wdouble-promotion
   )
   cs_add_compile_profile_rule(

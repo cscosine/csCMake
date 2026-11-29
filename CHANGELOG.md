@@ -5,7 +5,15 @@ package, the documentation): GitHub Releases of this repository. How a release i
 [Releasing](docs/contributing/releasing.md). What a project can rely on between releases:
 [Compatibility](docs/user/compatibility.md).
 
-## v1.1.0 (unreleased)
+## v1.1.1 (unreleased)
+
+- **Changed**: `cscmake_warnings` (and so `cscmake_strict_warnings`) no longer passes `-Wnull-dereference`, on any
+  compiler. GCC 13 reports it as a false positive in optimised code inlined from Eigen (e.g. a `float` 4x4 product
+  inside `isZero()`), an error under `cscmake_strict_warnings`. Null dereferences: `cscmake_sanitize_undefined` and
+  `cscmake_clang_tidy`. Nothing to change in a project; one that wants the warning adds it with a rule of its own
+  profile.
+
+## v1.1.0 (2026-11-23)
 
 - **Changed, breaking for the `standalone` layouts**: the workspace inside the project is `<project>/_csw` (was
   `<project>/workspace`), a short name for the Windows path length that does not clash with the folder holding the
