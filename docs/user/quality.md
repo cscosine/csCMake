@@ -1,7 +1,29 @@
 # Quality targets
 
 csCMake adds targets that check a project beyond its build, the same way in every project, locally and in CI:
-`tidy` (static analysis) and `coverage` (the coverage of the tests).
+`tidy` (static analysis) and `coverage` (the coverage of the tests); with the `Sanitize` configuration, the tests run
+under AddressSanitizer and UndefinedBehaviorSanitizer. On Linux with Clang each has a workflow preset
+([Presets](presets.md#quality-checks)): `workflow-<variant>-tidy`, `-coverage`, `-sanitize`.
+
+## In CI
+
+At configure, csCMake writes `<build>/cscmake-checks.json`: the checks the build runs, from the project's own
+declaration, each with its configuration. The CI quality job reads it and runs the workflow preset of each; a check
+not listed is shown as not enabled.
+
+```json
+{
+  "version": 1,
+  "checks": {
+    "tidy": {"configuration": "Paranoid"},
+    "coverage": {"configuration": "Coverage"},
+    "sanitize": {"configuration": "Sanitize"}
+  }
+}
+```
+
+`tidy` is there whenever the build has a compile database; `coverage` with the `Coverage` configuration and Clang;
+`sanitize` with the `Sanitize` configuration and GCC or Clang.
 
 ## Tidy
 

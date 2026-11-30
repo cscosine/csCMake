@@ -21,11 +21,18 @@ from cscmake.presets.generate import (
     project_setup_os_preset_name,
     project_setup_preset_name,
 )
-from cscmake.presets.registry import OS, get_supported_context_os_architecture_list
+from cscmake.presets.registry import (
+    OS,
+    QUALITY_CHECKS,
+    Compiler,
+    get_quality_checks,
+    get_supported_context_os_architecture_list,
+)
 
 OS_PRESETS = {project_setup_os_preset_name(os) for os in OS}
 
-# per variant: -ALL, -base and one file per single build type (debug, release, relwithdebinfo, paranoid)
+# per variant: -ALL, -base and one file per single build type (debug, release, relwithdebinfo, paranoid); -quality for
+# the variants with quality checks
 FILES_PER_VARIANT = 6
 
 
@@ -42,10 +49,11 @@ def generated(tmp_path: Path) -> Path:
 
 def test_generates_full_matrix(tmp_path: Path) -> None:
     names = generate_all_csv1_presets(TEMPLATE_DIR, tmp_path)
-    n_variants = len(get_supported_context_os_architecture_list())
+    variants = get_supported_context_os_architecture_list()
+    n_quality = sum(1 for ctx in variants if get_quality_checks(ctx))
 
     # + cs-presets-all.json and variants.json
-    assert len(names) == len(set(names)) == n_variants * FILES_PER_VARIANT + 2
+    assert len(names) == len(set(names)) == len(variants) * FILES_PER_VARIANT + n_quality + 2
     assert sorted(p.name for p in tmp_path.iterdir()) == sorted(names)
     assert CS_PRESETS_ALL_JSON in names
     assert VARIANTS_JSON in names
@@ -71,12 +79,28 @@ def test_includes_resolve(generated: Path) -> None:
                 assert (generated / include).is_file(), f"{path.name}: {include}"
 
 
-def test_presets_all_includes_every_all_preset_sorted(generated: Path) -> None:
+def test_presets_all_includes_every_all_and_quality_preset_sorted(generated: Path) -> None:
     includes = json.loads((generated / CS_PRESETS_ALL_JSON).read_text(encoding="utf-8"))["include"]
     # filter by name, not glob("*-ALL.json"): globbing is case-insensitive on Windows (matches cs-presets-all.json)
-    all_presets = sorted(p.name for p in generated.glob("*.json") if p.name.endswith("-ALL.json"))
+    all_presets = sorted(p.name for p in generated.glob("*.json") if p.name.endswith(("-ALL.json", "-quality.json")))
 
     assert includes == all_presets
+
+
+def test_the_quality_checks_are_on_linux_with_clang_only() -> None:
+    for ctx in get_supported_context_os_architecture_list():
+        linux_clang = (
+            ctx.context_os_architecture.os == OS.LINUX
+            and ctx.context_compiler_generator.compiler_family == Compiler.CLANG
+        )
+        assert get_quality_checks(ctx) == (QUALITY_CHECKS if linux_clang else [])
+
+
+def test_the_quality_presets_have_a_workflow_per_check(generated: Path) -> None:
+    for path in generated.glob("*-quality.json"):
+        variant = path.name.removesuffix("-quality.json")
+        workflows = [w["name"] for w in json.loads(path.read_text(encoding="utf-8"))["workflowPresets"]]
+        assert workflows == [f"workflow-{variant}-{check}" for check in QUALITY_CHECKS], path.name
 
 
 def test_generation_is_deterministic(generated: Path, tmp_path_factory: pytest.TempPathFactory) -> None:

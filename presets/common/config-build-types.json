@@ -48,6 +48,30 @@
             "environment": {
                 "CSCMAKE_CSV1_SINGLE_CONFIG_SUB_DIR": "paranoid"
             }
+        },
+        {
+            "name": "cmake-configure-build-type-coverage",
+            "displayName": "CMake Build Type Coverage",
+            "description": "A CMake Preset for Coverage build type for single config generators",
+            "hidden": true,
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Coverage"
+            },
+            "environment": {
+                "CSCMAKE_CSV1_SINGLE_CONFIG_SUB_DIR": "coverage"
+            }
+        },
+        {
+            "name": "cmake-configure-build-type-sanitize",
+            "displayName": "CMake Build Type Sanitize",
+            "description": "A CMake Preset for Sanitize build type for single config generators",
+            "hidden": true,
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Sanitize"
+            },
+            "environment": {
+                "CSCMAKE_CSV1_SINGLE_CONFIG_SUB_DIR": "sanitize"
+            }
         }
     ]
 }

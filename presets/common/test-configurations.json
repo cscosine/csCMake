@@ -20,6 +20,11 @@
             "name": "test-configuration-paranoid",
             "hidden": true,
             "configuration": "Paranoid"
+        },
+        {
+            "name": "test-configuration-sanitize",
+            "hidden": true,
+            "configuration": "Sanitize"
         }
     ]
 }

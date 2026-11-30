@@ -38,6 +38,7 @@ from cscmake.presets.registry import (
     GeneratorType,
     create_context_os_architecture_compiler_generator_string,
     create_context_os_architecture_compiler_generator_string_without_schema,
+    get_quality_checks,
     get_supported_build_configs_for_generator_type,
     get_supported_context_os_architecture_list,
     short_architecture,
@@ -162,6 +163,11 @@ def generate_all_csv1_presets(template_dir: Path = TEMPLATE_DIR, output_dir: Pat
                     build_config.value.lower(),
                 )
             )
+        # the quality checks (tidy, coverage, sanitize) of the variants that have them, included by cs-presets-all
+        if get_quality_checks(ctx):
+            quality_filename = _render(subs, template_dir / f"{prefix}-quality.json.template", output_dir, "quality")
+            generated_all.append(quality_filename)
+            generated.append(quality_filename)
 
     generated.append(write_variants_manifest(output_dir))
 
@@ -252,7 +258,8 @@ def variants_manifest() -> dict[str, Any]:
     """Return the supported variants as data: for tools that must follow the registry without importing csCMake.
 
     One entry per variant: its id (as in the preset names), every field and its short form (as in the short build
-    folders), the generator type and the build configurations of the workflow presets.
+    folders), the generator type, the build configurations of the workflow presets and the quality checks with a
+    workflow preset (``workflow-<id>-<check>``).
     """
     variants = []
     for ctx in get_supported_context_os_architecture_list():
@@ -274,6 +281,7 @@ def variants_manifest() -> dict[str, Any]:
                 "generator_type": generator_type.value,
                 "short": {field: subs[f"{field}_short"] for field in ["csVersion", *fields]},
                 "build_configs": [c.value for c in get_supported_build_configs_for_generator_type(generator_type)],
+                "quality_checks": get_quality_checks(ctx),
             }
         )
     return {"schema": CS_SCHEMA_VERSION, "variants": variants}

@@ -7,6 +7,13 @@ package, the documentation): GitHub Releases of this repository. How a release i
 
 ## v1.3.0 (unreleased)
 
+- **New: presets and a file for the quality checks.** The Linux Clang variants have the workflow presets
+  `workflow-<variant>-tidy`, `-coverage`, `-sanitize` (with their build presets and `test-<variant>-sanitize`), in a
+  new `<variant>-quality.json` included by `cs-presets-all.json`; `variants.json` lists them per variant
+  (`quality_checks`). At configure csCMake writes `<build>/cscmake-checks.json`, the checks the build runs (`tidy`,
+  `coverage`, `sanitize`) with their configuration, for the CI quality job
+  ([Quality targets](docs/user/quality.md#in-ci)).
+
 - **New: the target `tidy`**, in every build with a compile database (Ninja, Makefiles): clang-tidy with the project's
   `.clang-tidy` on the C / C++ sources of the csCMake targets, in Paranoid (else Debug), one command per file (parallel,
   rerun only for what changed). Each finding is an error or a warning by the level of checks of the target owning its

@@ -20,6 +20,16 @@
             "name": "build-configuration-paranoid",
             "hidden": true,
             "configuration": "Paranoid"
+        },
+        {
+            "name": "build-configuration-coverage",
+            "hidden": true,
+            "configuration": "Coverage"
+        },
+        {
+            "name": "build-configuration-sanitize",
+            "hidden": true,
+            "configuration": "Sanitize"
         }
     ]
 }

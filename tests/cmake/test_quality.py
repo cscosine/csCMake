@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -251,3 +252,36 @@ def test_tidy_fails_without_clang_tidy(tmp_path: Path) -> None:
 
     assert build.returncode != 0
     assert "clang-tidy not found" in _text(build.stdout + build.stderr)
+
+
+# --- cscmake-checks.json ---------------------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("configs", "compiler", "checks"),
+    [
+        (
+            "Debug Paranoid Coverage Sanitize",
+            "clang++",
+            {"tidy": "Paranoid", "coverage": "Coverage", "sanitize": "Sanitize"},
+        ),
+        ("Debug Paranoid Coverage Sanitize", "g++", {"tidy": "Paranoid", "sanitize": "Sanitize"}),
+        ("Debug Release", "clang++", {"tidy": "Debug"}),
+    ],
+    ids=["clang-all", "gcc-no-coverage", "none"],
+)
+def test_the_checks_of_the_build(tmp_path: Path, configs: str, compiler: str, checks: dict[str, str]) -> None:
+    if shutil.which(compiler) is None:
+        pytest.skip(f"{compiler} not on PATH")
+    # Ninja Multi-Config: the configuration of tidy is Paranoid when the build has it
+    result = configure(
+        tmp_path,
+        _body(configs),
+        FILES,
+        args=["-G", "Ninja Multi-Config", f"-DCMAKE_CXX_COMPILER={compiler}"],
+    )
+    assert result.returncode == 0, result.output
+
+    written = json.loads((tmp_path / "build" / "cscmake-checks.json").read_text(encoding="utf-8"))
+
+    assert written == {"version": 1, "checks": {name: {"configuration": c} for name, c in checks.items()}}

@@ -160,6 +160,19 @@ def get_supported_build_configs_for_generator_type(generator_type: GeneratorType
             assert_never(generator_type)
 
 
+QUALITY_CHECKS = ["tidy", "coverage", "sanitize"]
+"""The quality checks of csCMake (the targets tidy and coverage, the tests in Sanitize), each a workflow preset."""
+
+
+def get_quality_checks(ctx: ContextOsArchitectureCompilerGenerator) -> list[str]:
+    """Return the quality checks with presets for the variant ``ctx``: every one on Linux with Clang (where the CI
+    quality job runs them), none elsewhere."""
+    osa = ctx.context_os_architecture
+    if osa.os == OS.LINUX and ctx.context_compiler_generator.compiler_family == Compiler.CLANG:
+        return list(QUALITY_CHECKS)
+    return []
+
+
 def get_supported_generators_linux(
     arch: Architecture, use_ninja: bool, use_ninjamulti: bool, generate_all_combinations: bool
 ) -> list[GeneratorWithType]:

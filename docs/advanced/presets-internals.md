@@ -46,8 +46,9 @@ substitutions of the variant (`@{host}`, `@{osVersion}`, `@{compiler}`, `@{gener
 | `cs-{single,multi}-config-generator-base.json.template` | `<variant>-base.json`: the configure preset of the variant (multi-config), or the hidden one the configure presets of each configuration inherit (single-config): host, generator, compiler, project setup |
 | `cs-{single,multi}-config-generator-config.json.template` | `<variant>-<config>.json`: the build, install, test and workflow presets of a configuration (and, single-config, its configure preset) |
 | `cs-{single,multi}-config-generator-ALL.json.template` | `<variant>-ALL.json`: includes the files of the variant (multi-config: also the workflows over several configurations) |
-| `cs-presets-all.json.template` | `cs-presets-all.json`: includes every `-ALL` file |
-| (no template) | `variants.json`: the variants as data (id, every field and its short form, the generator type, the build configurations), for tools that follow the registry without importing csCMake (e.g. a CI generator); not a preset file, nothing includes it |
+| `cs-{single,multi}-config-generator-quality.json.template` | `<variant>-quality.json`, for the variants with quality checks (`get_quality_checks` of the registry: Linux, Clang): the presets of `tidy`, `coverage` and `sanitize` (single-config: also the configure presets of Coverage and Sanitize) |
+| `cs-presets-all.json.template` | `cs-presets-all.json`: includes every `-ALL` and `-quality` file |
+| (no template) | `variants.json`: the variants as data (id, every field and its short form, the generator type, the build configurations, the quality checks), for tools that follow the registry without importing csCMake (e.g. a CI generator); not a preset file, nothing includes it |
 | `csCMakeProjectSetup.json.template` | `csCMakeProjectSetup.json` |
 | `csCMakeProjectSetup-common.json.template` | `csCMakeProjectSetup-common.json` |
 | `layout.json.template` | `layout/<layout>.json`, one per entry of the `LAYOUTS` table of `generate.py` |

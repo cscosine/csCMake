@@ -52,6 +52,26 @@ it in its `CMakeLists.txt`, `cs_macos_deployment_target(<version>)` before `proj
 cmake --workflow --preset workflow-csv1-linux-ubuntu24.04-x64-generic-gcc-default-ninjamulticonfig-debug-release
 ```
 
+### Quality checks
+
+The Linux variants with Clang also have a workflow preset per quality check
+([Quality targets](quality.md)), the same as the CI quality job runs:
+
+| Workflow | Does | Needs in the project |
+|---|---|---|
+| `workflow-<variant>-tidy` | configure, build the target `tidy` (in Paranoid) | nothing (Paranoid, else Debug) |
+| `workflow-<variant>-coverage` | configure, build the target `coverage` (builds, runs the tests, report) | `Coverage` in `DEFAULT_CONFIG` |
+| `workflow-<variant>-sanitize` | configure, build Sanitize, run the tests | `Sanitize` in `DEFAULT_CONFIG` |
+
+```bash
+cmake --workflow --preset workflow-csv1-linux-ubuntu24.04-x64-generic-clang-default-ninjamulticonfig-tidy
+```
+
+Their build presets (`build-<variant>-tidy`, `build-<variant>-coverage`, `build-<variant>-sanitize`) and the test
+preset `test-<variant>-sanitize` can be used alone, e.g. from the preset list of the editor. A configuration the
+project does not list fails: with a single-config variant csCMake says so at configure; with Ninja Multi-Config CMake
+does not know the configuration.
+
 ## Layouts
 
 The layout says where the workspace (the folder of the build and install folders) and csCMake are, and how long the

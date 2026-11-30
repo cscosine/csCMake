@@ -26,7 +26,8 @@
         "release",
         "relWithDebInfo",
         "paranoid"
-      ]
+      ],
+      "quality_checks": []
     },
     {
       "id": "csv1-linux-ubuntu22.04-x64-generic-gcc-default-ninjamulticonfig",
@@ -55,7 +56,8 @@
         "paranoid",
         "debug-release",
         "debug-release-relWithDebInfo-paranoid"
-      ]
+      ],
+      "quality_checks": []
     },
     {
       "id": "csv1-linux-ubuntu22.04-x64-generic-clang-default-ninja",
@@ -82,6 +84,11 @@
         "release",
         "relWithDebInfo",
         "paranoid"
+      ],
+      "quality_checks": [
+        "tidy",
+        "coverage",
+        "sanitize"
       ]
     },
     {
@@ -111,6 +118,11 @@
         "paranoid",
         "debug-release",
         "debug-release-relWithDebInfo-paranoid"
+      ],
+      "quality_checks": [
+        "tidy",
+        "coverage",
+        "sanitize"
       ]
     },
     {
@@ -138,7 +150,8 @@
         "release",
         "relWithDebInfo",
         "paranoid"
-      ]
+      ],
+      "quality_checks": []
     },
     {
       "id": "csv1-linux-ubuntu22.04-arm64-generic-gcc-default-ninjamulticonfig",
@@ -167,7 +180,8 @@
         "paranoid",
         "debug-release",
         "debug-release-relWithDebInfo-paranoid"
-      ]
+      ],
+      "quality_checks": []
     },
     {
       "id": "csv1-linux-ubuntu22.04-arm64-generic-clang-default-ninja",
@@ -194,6 +208,11 @@
         "release",
         "relWithDebInfo",
         "paranoid"
+      ],
+      "quality_checks": [
+        "tidy",
+        "coverage",
+        "sanitize"
       ]
     },
     {
@@ -223,6 +242,11 @@
         "paranoid",
         "debug-release",
         "debug-release-relWithDebInfo-paranoid"
+      ],
+      "quality_checks": [
+        "tidy",
+        "coverage",
+        "sanitize"
       ]
     },
     {
@@ -250,7 +274,8 @@
         "release",
         "relWithDebInfo",
         "paranoid"
-      ]
+      ],
+      "quality_checks": []
     },
     {
       "id": "csv1-linux-ubuntu24.04-x64-generic-gcc-default-ninjamulticonfig",
@@ -279,7 +304,8 @@
         "paranoid",
         "debug-release",
         "debug-release-relWithDebInfo-paranoid"
-      ]
+      ],
+      "quality_checks": []
     },
     {
       "id": "csv1-linux-ubuntu24.04-x64-generic-clang-default-ninja",
@@ -306,6 +332,11 @@
         "release",
         "relWithDebInfo",
         "paranoid"
+      ],
+      "quality_checks": [
+        "tidy",
+        "coverage",
+        "sanitize"
       ]
     },
     {
@@ -335,6 +366,11 @@
         "paranoid",
         "debug-release",
         "debug-release-relWithDebInfo-paranoid"
+      ],
+      "quality_checks": [
+        "tidy",
+        "coverage",
+        "sanitize"
       ]
     },
     {
@@ -362,7 +398,8 @@
         "release",
         "relWithDebInfo",
         "paranoid"
-      ]
+      ],
+      "quality_checks": []
     },
     {
       "id": "csv1-linux-ubuntu24.04-arm64-generic-gcc-default-ninjamulticonfig",
@@ -391,7 +428,8 @@
         "paranoid",
         "debug-release",
         "debug-release-relWithDebInfo-paranoid"
-      ]
+      ],
+      "quality_checks": []
     },
     {
       "id": "csv1-linux-ubuntu24.04-arm64-generic-clang-default-ninja",
@@ -418,6 +456,11 @@
         "release",
         "relWithDebInfo",
         "paranoid"
+      ],
+      "quality_checks": [
+        "tidy",
+        "coverage",
+        "sanitize"
       ]
     },
     {
@@ -447,6 +490,11 @@
         "paranoid",
         "debug-release",
         "debug-release-relWithDebInfo-paranoid"
+      ],
+      "quality_checks": [
+        "tidy",
+        "coverage",
+        "sanitize"
       ]
     },
     {
@@ -474,7 +522,8 @@
         "release",
         "relWithDebInfo",
         "paranoid"
-      ]
+      ],
+      "quality_checks": []
     },
     {
       "id": "csv1-linux-ubuntu26.04-x64-generic-gcc-default-ninjamulticonfig",
@@ -503,7 +552,8 @@
         "paranoid",
         "debug-release",
         "debug-release-relWithDebInfo-paranoid"
-      ]
+      ],
+      "quality_checks": []
     },
     {
       "id": "csv1-linux-ubuntu26.04-x64-generic-clang-default-ninja",
@@ -530,6 +580,11 @@
         "release",
         "relWithDebInfo",
         "paranoid"
+      ],
+      "quality_checks": [
+        "tidy",
+        "coverage",
+        "sanitize"
       ]
     },
     {
@@ -559,6 +614,11 @@
         "paranoid",
         "debug-release",
         "debug-release-relWithDebInfo-paranoid"
+      ],
+      "quality_checks": [
+        "tidy",
+        "coverage",
+        "sanitize"
       ]
     },
     {
@@ -586,7 +646,8 @@
         "release",
         "relWithDebInfo",
         "paranoid"
-      ]
+      ],
+      "quality_checks": []
     },
     {
       "id": "csv1-linux-ubuntu26.04-arm64-generic-gcc-default-ninjamulticonfig",
@@ -615,7 +676,8 @@
         "paranoid",
         "debug-release",
         "debug-release-relWithDebInfo-paranoid"
-      ]
+      ],
+      "quality_checks": []
     },
     {
       "id": "csv1-linux-ubuntu26.04-arm64-generic-clang-default-ninja",
@@ -642,6 +704,11 @@
         "release",
         "relWithDebInfo",
         "paranoid"
+      ],
+      "quality_checks": [
+        "tidy",
+        "coverage",
+        "sanitize"
       ]
     },
     {
@@ -671,6 +738,11 @@
         "paranoid",
         "debug-release",
         "debug-release-relWithDebInfo-paranoid"
+      ],
+      "quality_checks": [
+        "tidy",
+        "coverage",
+        "sanitize"
       ]
     },
     {
@@ -700,7 +772,8 @@
         "paranoid",
         "debug-release",
         "debug-release-relWithDebInfo-paranoid"
-      ]
+      ],
+      "quality_checks": []
     },
     {
       "id": "csv1-windows-v10-x64-generic-msvc-default-msvc2026",
@@ -729,7 +802,8 @@
         "paranoid",
         "debug-release",
         "debug-release-relWithDebInfo-paranoid"
-      ]
+      ],
+      "quality_checks": []
     },
     {
       "id": "csv1-windows-v10-x64-generic-msvcclang-default-msvc2022",
@@ -758,7 +832,8 @@
         "paranoid",
         "debug-release",
         "debug-release-relWithDebInfo-paranoid"
-      ]
+      ],
+      "quality_checks": []
     },
     {
       "id": "csv1-windows-v10-x64-generic-msvcclang-default-msvc2026",
@@ -787,7 +862,8 @@
         "paranoid",
         "debug-release",
         "debug-release-relWithDebInfo-paranoid"
-      ]
+      ],
+      "quality_checks": []
     },
     {
       "id": "csv1-windows-v10-x64-generic-msvc-msvc_2022_17-ninja",
@@ -814,7 +890,8 @@
         "release",
         "relWithDebInfo",
         "paranoid"
-      ]
+      ],
+      "quality_checks": []
     },
     {
       "id": "csv1-windows-v10-x64-generic-msvc-msvc_2022_17-ninjamulticonfig",
@@ -843,7 +920,8 @@
         "paranoid",
         "debug-release",
         "debug-release-relWithDebInfo-paranoid"
-      ]
+      ],
+      "quality_checks": []
     },
     {
       "id": "csv1-windows-v10-x64-generic-msvcclang-msvc_2022_17-ninja",
@@ -870,7 +948,8 @@
         "release",
         "relWithDebInfo",
         "paranoid"
-      ]
+      ],
+      "quality_checks": []
     },
     {
       "id": "csv1-windows-v10-x64-generic-msvcclang-msvc_2022_17-ninjamulticonfig",
@@ -899,7 +978,8 @@
         "paranoid",
         "debug-release",
         "debug-release-relWithDebInfo-paranoid"
-      ]
+      ],
+      "quality_checks": []
     },
     {
       "id": "csv1-windows-v10-x64-generic-msvc-msvc_2026_18-ninja",
@@ -926,7 +1006,8 @@
         "release",
         "relWithDebInfo",
         "paranoid"
-      ]
+      ],
+      "quality_checks": []
     },
     {
       "id": "csv1-windows-v10-x64-generic-msvc-msvc_2026_18-ninjamulticonfig",
@@ -955,7 +1036,8 @@
         "paranoid",
         "debug-release",
         "debug-release-relWithDebInfo-paranoid"
-      ]
+      ],
+      "quality_checks": []
     },
     {
       "id": "csv1-windows-v10-x64-generic-msvcclang-msvc_2026_18-ninja",
@@ -982,7 +1064,8 @@
         "release",
         "relWithDebInfo",
         "paranoid"
-      ]
+      ],
+      "quality_checks": []
     },
     {
       "id": "csv1-windows-v10-x64-generic-msvcclang-msvc_2026_18-ninjamulticonfig",
@@ -1011,7 +1094,8 @@
         "paranoid",
         "debug-release",
         "debug-release-relWithDebInfo-paranoid"
-      ]
+      ],
+      "quality_checks": []
     },
     {
       "id": "csv1-macos-macos15-arm64-generic-appleclang-default-ninja",
@@ -1038,7 +1122,8 @@
         "release",
         "relWithDebInfo",
         "paranoid"
-      ]
+      ],
+      "quality_checks": []
     },
     {
       "id": "csv1-macos-macos15-arm64-generic-appleclang-default-ninjamulticonfig",
@@ -1067,7 +1152,8 @@
         "paranoid",
         "debug-release",
         "debug-release-relWithDebInfo-paranoid"
-      ]
+      ],
+      "quality_checks": []
     },
     {
       "id": "csv1-macos-macos15-arm64-generic-appleclang-default-xcode",
@@ -1096,7 +1182,8 @@
         "paranoid",
         "debug-release",
         "debug-release-relWithDebInfo-paranoid"
-      ]
+      ],
+      "quality_checks": []
     },
     {
       "id": "csv1-macos-macos26-arm64-generic-appleclang-default-ninja",
@@ -1123,7 +1210,8 @@
         "release",
         "relWithDebInfo",
         "paranoid"
-      ]
+      ],
+      "quality_checks": []
     },
     {
       "id": "csv1-macos-macos26-arm64-generic-appleclang-default-ninjamulticonfig",
@@ -1152,7 +1240,8 @@
         "paranoid",
         "debug-release",
         "debug-release-relWithDebInfo-paranoid"
-      ]
+      ],
+      "quality_checks": []
     },
     {
       "id": "csv1-macos-macos26-arm64-generic-appleclang-default-xcode",
@@ -1181,7 +1270,8 @@
         "paranoid",
         "debug-release",
         "debug-release-relWithDebInfo-paranoid"
-      ]
+      ],
+      "quality_checks": []
     }
   ]
 }

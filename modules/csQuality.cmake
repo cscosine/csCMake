@@ -30,6 +30,24 @@
 #   no target owns, targets at level ``none``, the compiler's own warnings (``clang-diagnostic-*``). clang-tidy: the one
 #   of the ``.venv`` of the top source folder, else of the system, 17 or newer (:variable:`CSCMAKE_CLANG_TIDY`); else
 #   the target fails with a message.
+#
+# The checks the build runs are listed in ``<build>/cscmake-checks.json`` (for the CI quality job: what the project
+# declares), each with its configuration: ``tidy`` where the target exists, ``coverage`` with the ``Coverage``
+# configuration and Clang, ``sanitize`` (its tests run in the ``Sanitize`` configuration) with the GNU command line:
+#
+# .. code-block:: json
+#
+#   {
+#     "version": 1,
+#     "checks": {
+#       "tidy": {"configuration": "Paranoid"},
+#       "coverage": {"configuration": "Coverage"},
+#       "sanitize": {"configuration": "Sanitize"}
+#     }
+#   }
+#
+# The csCMake presets have a workflow preset for each (Linux, Clang): ``workflow-<variant>-tidy``, ``-coverage``,
+# ``-sanitize``.
 
 include_guard(GLOBAL)
 include(modules/csBuildConfigurations)
@@ -59,6 +77,39 @@ function(_cs_add_quality_targets)
     _cs_add_coverage_targets()
   endif()
   _cs_add_tidy_target()
+  _cs_write_quality_checks()
+endfunction()
+
+# Write <build>/cscmake-checks.json: the quality checks the build runs, each with its configuration ({"version": 1,
+# "checks": {"tidy": {"configuration": "Paranoid"}, ...}}): tidy where the target exists, coverage with the Coverage
+# configuration and Clang (GNU command line), sanitize with the Sanitize configuration and the GNU command line. For the
+# CI quality job: what the project enables, from its own declaration.
+function(_cs_write_quality_checks)
+  cs_get_build_configurations(configs)
+  set(gnu_clang FALSE)
+  if(CMAKE_CXX_COMPILER_ID MATCHES "^(Clang|AppleClang)$" AND CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "GNU")
+    set(gnu_clang TRUE)
+  endif()
+  set(checks "")
+  if(TARGET tidy)
+    _cs_tidy_config(tidy_config)
+    list(APPEND checks "\"tidy\": {\"configuration\": \"${tidy_config}\"}")
+  endif()
+  if("Coverage" IN_LIST configs AND gnu_clang)
+    list(APPEND checks "\"coverage\": {\"configuration\": \"Coverage\"}")
+  endif()
+  if("Sanitize" IN_LIST configs AND CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "GNU")
+    list(APPEND checks "\"sanitize\": {\"configuration\": \"Sanitize\"}")
+  endif()
+  list(JOIN checks ",\n    " checks)
+  if(checks)
+    set(checks "\n    ${checks}\n  ")
+  endif()
+  file(
+    CONFIGURE
+    OUTPUT "${CMAKE_BINARY_DIR}/cscmake-checks.json"
+    CONTENT "{\n  \"version\": 1,\n  \"checks\": {${checks}}\n}\n"
+  )
 endfunction()
 
 # Return in out the targets built by the build (not imported, not utility), from dir and its subfolders.
