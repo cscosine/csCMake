@@ -7,6 +7,13 @@ package, the documentation): GitHub Releases of this repository. How a release i
 
 ## v1.3.0 (unreleased)
 
+- **New: the target `coverage`**, in a build with the `Coverage` configuration, built in it (Clang, AppleClang): the
+  tests run instrumented, `llvm-cov` writes the report in `<build>/coverage` (HTML, lcov, a summary of line and branch
+  coverage), and the target fails when a test fails or when the coverage is below the minimum of the project,
+  `COVERAGE_MINIMUM_LINES` / `COVERAGE_MINIMUM_BRANCHES` of `cs_initialize_project` (percent, default 0: the report
+  only). The report has the project's files, without the tests, the build folder and the dependencies
+  ([Quality targets](docs/user/quality.md#coverage)).
+
 - **New, breaking for the projects defining `Paranoid`: the configurations `Paranoid`, `Coverage` and `Sanitize` are
   defined by csCMake**, the same in every project, listed in `DEFAULT_CONFIG` in any combination
   ([Build configurations](docs/user/build-configurations.md#the-configurations-of-cscmake)). All three are copies of

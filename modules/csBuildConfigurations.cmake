@@ -311,6 +311,23 @@ function(_cs_split_base_config base_config_and_fallback base_config_var fallback
   set(${fallbacks_var} "${fallbacks}" PARENT_SCOPE)
 endfunction()
 
+# Add the DEFAULT_CONFIG configurations of cs_initialize_project; in a nested project (nested TRUE), check them against
+# the build instead.
+#
+# Writes:
+#
+# * global property CSCMAKE_BUILD_CONFIGURATION_<config>_DEFINITION: "default"
+function(_cs_add_default_configurations namespace nested)
+  foreach(config ${ARGN})
+    if(nested)
+      _cs_check_build_configuration(${namespace} ${config} "default")
+      continue()
+    endif()
+    _cs_add_default_build_configuration(${config})
+    set_property(GLOBAL PROPERTY CSCMAKE_BUILD_CONFIGURATION_${config}_DEFINITION "default")
+  endforeach()
+endfunction()
+
 # Add the DEFAULT_CONFIG_MAPPED configurations of cs_initialize_project, given as triples <config> MAPPED_TO
 # <base,fallbacks>; in a nested project (nested TRUE), check them against the build instead.
 #
@@ -500,7 +517,15 @@ function(_cs_parse_additional_configurations required_cxx_standard)
   message(DEBUG "arguments: ${ARGN}")
 
   set(options "")
-  set(onevalue NAMESPACE CXX_STANDARD INSTALL_RPATH VERSION_COMPATIBILITY)
+  set(
+    onevalue
+    NAMESPACE
+    CXX_STANDARD
+    INSTALL_RPATH
+    VERSION_COMPATIBILITY
+    COVERAGE_MINIMUM_LINES
+    COVERAGE_MINIMUM_BRANCHES
+  )
   set(multivalue DEFAULT_CONFIG DEFAULT_CONFIG_MAPPED CUSTOM_CONFIG DEFAULT_COMPILE_PROFILES)
   cmake_parse_arguments(arg "${options}" "${onevalue}" "${multivalue}" ${ARGN})
 
@@ -541,6 +566,9 @@ function(_cs_parse_additional_configurations required_cxx_standard)
   _cs_version_compatibility("${arg_VERSION_COMPATIBILITY}" compatibility)
   set(CSCMAKE_VERSION_COMPATIBILITY ${compatibility} PARENT_SCOPE)
 
+  _cs_set_coverage_minimum(${arg_NAMESPACE} LINES "${arg_COVERAGE_MINIMUM_LINES}")
+  _cs_set_coverage_minimum(${arg_NAMESPACE} BRANCHES "${arg_COVERAGE_MINIMUM_BRANCHES}")
+
   if(DEFINED arg_INSTALL_RPATH)
     if(NOT arg_INSTALL_RPATH MATCHES "^(ON|OFF)$")
       message(FATAL_ERROR "[cs_initialize_project] INSTALL_RPATH is ON or OFF, got ${arg_INSTALL_RPATH}")
@@ -555,14 +583,7 @@ function(_cs_parse_additional_configurations required_cxx_standard)
     _cs_report_nested_configurations(${arg_NAMESPACE})
   endif()
 
-  foreach(default_config ${arg_DEFAULT_CONFIG})
-    if(nested)
-      _cs_check_build_configuration(${arg_NAMESPACE} ${default_config} "default")
-      continue()
-    endif()
-    _cs_add_default_build_configuration(${default_config})
-    set_property(GLOBAL PROPERTY CSCMAKE_BUILD_CONFIGURATION_${default_config}_DEFINITION "default")
-  endforeach()
+  _cs_add_default_configurations(${arg_NAMESPACE} "${nested}" ${arg_DEFAULT_CONFIG})
   _cs_add_mapped_configurations(${arg_NAMESPACE} "${nested}" ${arg_DEFAULT_CONFIG_MAPPED})
   _cs_add_custom_configurations(${arg_NAMESPACE} "${nested}" ${arg_CUSTOM_CONFIG})
 
@@ -570,6 +591,22 @@ function(_cs_parse_additional_configurations required_cxx_standard)
   if(NOT nested)
     _cs_set_msvc_runtime_library_variables()
   endif()
+endfunction()
+
+# Record the minimum coverage (kind: LINES or BRANCHES; value: a percent, 0 when empty) of the project of namespace, for
+# the target coverage.
+#
+# Writes:
+#
+# * global property _CSCMAKE_COVERAGE_MINIMUM_<kind>_<namespace>
+function(_cs_set_coverage_minimum namespace kind value)
+  if("${value}" STREQUAL "")
+    set(value 0)
+  endif()
+  if(NOT value MATCHES "^[0-9]+(\\.[0-9]+)?$" OR value GREATER 100)
+    message(FATAL_ERROR "[cs_initialize_project] COVERAGE_MINIMUM_${kind} is a percent, 0 to 100, got ${value}")
+  endif()
+  set_property(GLOBAL PROPERTY _CSCMAKE_COVERAGE_MINIMUM_${kind}_${namespace} ${value})
 endfunction()
 
 # Fail if config, requested by the nested csCMake project namespace, is not a configuration of the build defined the
@@ -808,6 +845,11 @@ endfunction()
 #
 #   Internal: the configurations of imported targets of a custom configuration (its
 #   :variable:`CMAKE_MAP_IMPORTED_CONFIG_<CONFIG>`), passed on to the custom configurations based on it.
+#
+# .. prop_gbl:: _CSCMAKE_COVERAGE_MINIMUM_<kind>_<namespace>
+#
+#   Internal: ``COVERAGE_MINIMUM_LINES`` / ``COVERAGE_MINIMUM_BRANCHES`` of :command:`cs_initialize_project` (``LINES``,
+#   ``BRANCHES``), 0 when not given.
 #
 # .. prop_gbl:: CSCMAKE_PER_CONFIG_VARIABLES
 #

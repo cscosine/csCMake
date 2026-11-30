@@ -221,6 +221,7 @@ user/dependencies
 user/install
 user/build-configurations
 user/compile-profiles
+user/quality
 user/presets
 user/formatting
 user/troubleshooting
@@ -271,6 +272,7 @@ reference/csDeployment
 reference/csCheckInstalledHeaders
 reference/csCompileProfiles
 reference/csCompileProfilesShipped
+reference/csQuality
 reference/csDebug
 reference/csOpenMP
 reference/csQt

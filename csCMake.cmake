@@ -53,6 +53,7 @@ include(modules/csDeployment)
 include(modules/csCheckInstalledHeaders)
 include(modules/csCompileProfiles)
 include(modules/csCompileProfilesShipped)
+include(modules/csQuality)
 include(modules/integrations/csOpenMP)
 include(modules/integrations/csQt)
 

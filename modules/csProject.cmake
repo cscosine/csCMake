@@ -26,7 +26,8 @@ include(modules/csMacosDeploymentTarget)
 #       [CUSTOM_CONFIG <config> BASED_ON "<config>,<fallback>," POSTFIX "<postfix>"]...
 #       [DEFAULT_COMPILE_PROFILES <profile>...|NONE]
 #       [INSTALL_RPATH ON|OFF]
-#       [VERSION_COMPATIBILITY AnyNewerVersion|SameMajorVersion|SameMinorVersion|ExactVersion])
+#       [VERSION_COMPATIBILITY AnyNewerVersion|SameMajorVersion|SameMinorVersion|ExactVersion]
+#       [COVERAGE_MINIMUM_LINES <percent>] [COVERAGE_MINIMUM_BRANCHES <percent>])
 #
 #   Mandatory, after project(<name> VERSION <x.y.z> ...), in the folder of the project. A macro: the variables it sets
 #   belong to the project scope (inherited by the subfolders).
@@ -71,6 +72,10 @@ include(modules/csMacosDeploymentTarget)
 #     ``COMPATIBILITY`` of :command:`write_basic_package_version_file`): ``SameMajorVersion`` (default: 1.4 for a
 #     request of 1.2, not 2.0), ``AnyNewerVersion``, ``SameMinorVersion``, ``ExactVersion``
 #     (:variable:`CSCMAKE_VERSION_COMPATIBILITY`).
+#
+#   ``COVERAGE_MINIMUM_LINES``, ``COVERAGE_MINIMUM_BRANCHES``
+#     The line and branch coverage the tests must reach, in percent (default 0: the report only): the target
+#     ``coverage`` fails below (:doc:`csQuality`). Those of the first csCMake project of the build apply.
 #
 #   :Reads: :variable:`CSCMAKE_PREFIX_PATH_HEAD`, :variable:`CSCMAKE_PREFIX_PATH_TAIL`,
 #     :variable:`CSCMAKE_MODULE_PATH_HEAD`, :variable:`CSCMAKE_MODULE_PATH_TAIL`
@@ -163,6 +168,8 @@ macro(cs_initialize_project)
   cmake_language(EVAL CODE "cmake_language(DEFER CALL _cs_finalize_project [[${CSCMAKE_NAMESPACE}]])")
   # the run-time environment scripts of the build, at the end of its top folder
   _cs_defer_runtime_scripts(${CSCMAKE_NAMESPACE})
+  # the quality targets of the build (coverage), at the end of its top folder
+  _cs_defer_quality_targets(${CSCMAKE_NAMESPACE})
 
   unset(_cs_init_multi_config)
   unset(_cs_init_config_subfolder)

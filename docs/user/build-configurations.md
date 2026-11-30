@@ -50,7 +50,8 @@ project lists them in `DEFAULT_CONFIG`; defining one of these names with `CUSTOM
   Paranoid: a rule of the project with `CONFIGS Paranoid` (e.g. its asserts) applies to them too.
 - **Imported targets**: a dependency's Paranoid build, else its Debug build, else its Release build.
 - **One purpose each**: `Paranoid` is the configuration with every check, released with the others; `Coverage` and
-  `Sanitize` are for measuring, built on request (in CI: the quality job), never released. Coverage and the sanitizers
+  `Sanitize` are for measuring, built on request (in CI: the quality job), never released. `Coverage` gives the target
+  `coverage` ([Quality targets](quality.md#coverage)). Coverage and the sanitizers
   are never in the same build: the coverage numbers do not depend on the sanitizers, and a sanitizer report does not
   hide in the coverage run.
 - **Their rules**: the profile `cscmake_configurations`, which every target of csCMake gets when the build has one of
