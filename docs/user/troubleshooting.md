@@ -166,13 +166,6 @@ cs_print_project()
 : The profile has no rule: check its name, and that its `cs_add_compile_profile_rule` calls are in the project (or
   before it).
 
-`[csCMake] clang-tidy is required: the compile profiles of <target> run it in this build`
-: Install clang-tidy, or give its path with `-DCSCMAKE_CLANG_TIDY_EXE=<path>`; or restrict the `CLANG_TIDY` rule to the
-  compilers and platforms where it is available.
-
-`[csCMake] clang-tidy (compile profiles) is not run with the <generator> generator`
-: A warning: Visual Studio and Xcode do not run clang-tidy. Use a Ninja preset to run it.
-
 ## Installed packages
 
 `find_package(<name>)` does not find a package of the workspace

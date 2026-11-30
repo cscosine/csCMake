@@ -164,7 +164,7 @@ macOS.
   csCMake projects in one build. [Dependencies](docs/user/dependencies.md)
 - **Build configurations**: Debug, Release, RelWithDebInfo and custom ones, with the configurations of the
   dependencies to link. [Build configurations](docs/user/build-configurations.md)
-- **Compile profiles**: warnings, sanitizers, standard library checks and clang-tidy, by configuration, compiler and
+- **Compile profiles**: warnings, sanitizers and standard library checks, by configuration, compiler and
   platform, per project or per target. [Compile profiles](docs/user/compile-profiles.md)
 - **Presets**: Linux (Ubuntu 22.04 to 26.04, x64 and arm64, GCC and Clang), Windows (MSVC and clang-cl, Visual Studio
   and Ninja), macOS (Apple Clang, Ninja and Xcode); workspace layouts for side-by-side, standalone and CI setups.

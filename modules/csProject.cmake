@@ -52,8 +52,9 @@ include(modules/csMacosDeploymentTarget)
 #     One of them, with the configurations of imported targets to use (CMAKE_MAP_IMPORTED_CONFIG_<CONFIG>).
 #
 #   ``CUSTOM_CONFIG``
-#     A copy of a default configuration (BASED_ON, then fallbacks) with its own output name postfix (POSTFIX "" for
-#     none).
+#     A copy of a configuration defined before it, default or custom (BASED_ON, then the fallbacks of the imported
+#     targets), with its own output name postfix (POSTFIX "" for none). Based on a custom configuration, it also gets
+#     its compile profile rules and its imported configurations (:command:`cs_get_configuration_bases`).
 #
 #   ``DEFAULT_COMPILE_PROFILES``
 #     Compile profiles of every target (default ``cscmake_checks_basic``, ``NONE`` for none).

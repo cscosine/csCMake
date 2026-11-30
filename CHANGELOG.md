@@ -5,6 +5,21 @@ package, the documentation): GitHub Releases of this repository. How a release i
 [Releasing](docs/contributing/releasing.md). What a project can rely on between releases:
 [Compatibility](docs/user/compatibility.md).
 
+## v1.3.0 (unreleased)
+
+- **Removed, breaking: clang-tidy at compile time.** The `CLANG_TIDY` keyword of `cs_add_compile_profile_rule`, the
+  profile `cscmake_clang_tidy` and the cache variable `CSCMAKE_CLANG_TIDY_EXE` are gone: clang-tidy at every compile
+  made each build several times slower. A minor version, not a major: no cscosine project used it. What to change in
+  a project: drop the rules naming `cscmake_clang_tidy` or `CLANG_TIDY`.
+
+- **New: a custom configuration based on a custom one.** `CUSTOM_CONFIG <name> BASED_ON` takes any configuration
+  defined before it, e.g. `CUSTOM_CONFIG Coverage BASED_ON "Paranoid,Debug,Release," POSTFIX "dc"`. It gets everything
+  of its base: the flags and the MSVC runtime (copied, as from a default base), the compile profile rules (a rule with
+  `CONFIGS Paranoid` applies to `Coverage` too; a default base, as `Debug` for `Paranoid`, passes no rules on, as
+  before), the imported configurations (the ones listed, then those of the base). `cs_get_configuration_bases(<config>
+  <out-var>)` gives the chain (`Paranoid;Debug`), for the settings a project keeps per configuration
+  ([Build configurations](docs/user/build-configurations.md#a-configuration-based-on-a-custom-one)).
+
 ## v1.2.0 (2026-11-30)
 
 - **Changed, breaking: levels of checks replace the warning profiles and `cscmake_default`.** A project names one

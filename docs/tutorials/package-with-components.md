@@ -32,8 +32,7 @@ csSmokeBase/                          project folder (cs_initialize_project)
   [Build configurations](../user/build-configurations.md).
 - **Compile profiles**: `csSmokeBase_checks` is defined before `cs_initialize_project` and made a default profile of
   every target: every standard library check in Debug and Paranoid, the cheap ones in Release and RelWithDebInfo,
-  UndefinedBehaviorSanitizer and clang-tidy in Paranoid (clang-tidy only with Clang on Linux, with the checks of the
-  `.clang-tidy` of the project): one rule per set of conditions. See [Compile profiles](../user/compile-profiles.md).
+  UndefinedBehaviorSanitizer in Paranoid: one rule per set of conditions. See [Compile profiles](../user/compile-profiles.md).
 
 ## The package
 

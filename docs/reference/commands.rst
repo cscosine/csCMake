@@ -17,7 +17,7 @@ The lifecycle and the targets; a project needs these and nothing else.
 Features: when the project needs them
 -------------------------------------
 
-* compile profiles (warnings, sanitizers, hardening, clang-tidy): :command:`cs_add_compile_profile_rule`,
+* compile profiles (warnings, sanitizers, hardening): :command:`cs_add_compile_profile_rule`,
   :command:`cs_target_use_compile_profiles`; the shipped profiles: :doc:`csCompileProfilesShipped`
 * each installed header compiles on its own: :command:`cs_target_check_installed_headers`
 * OpenMP: :command:`cs_target_use_openmp`
@@ -29,7 +29,7 @@ Features: when the project needs them
 Queries: values for the project's own CMake code
 ------------------------------------------------
 
-* the configurations of the build: :command:`cs_get_build_configurations`
+* the configurations of the build: :command:`cs_get_build_configurations`, :command:`cs_get_configuration_bases`
 * the folders of generated headers: :command:`cs_get_generated_dir`, :command:`cs_get_generated_config_dir`
 * the install folder of the headers: :command:`cs_get_install_include_dir`
 * the targets of the project: :command:`cs_get_project_targets`

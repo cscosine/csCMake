@@ -1,6 +1,6 @@
 ---
 name: cscmake-usage
-description: Using csCMake in a C++ project (a CMakeLists.txt with include(csCMake), cs_initialize_project, cs_add_library, cs_target_sources, cs_find_package, cs_install_target, cs_deployment, CMakePresets.json including csCMake/presets/csv1, csCMakeProjectSetup.json). Use when writing or changing such CMake files, adding a target, a dependency, a component, a build configuration, a compile profile (warnings, sanitizers, hardening, clang-tidy) or a deployment, choosing a preset or layout, or when a configure, find_package, install or deployment fails with a [cs_*] / [csCMake] message. Not for developing csCMake itself.
+description: Using csCMake in a C++ project (a CMakeLists.txt with include(csCMake), cs_initialize_project, cs_add_library, cs_target_sources, cs_find_package, cs_install_target, cs_deployment, CMakePresets.json including csCMake/presets/csv1, csCMakeProjectSetup.json). Use when writing or changing such CMake files, adding a target, a dependency, a component, a build configuration, a compile profile (warnings, sanitizers, hardening) or a deployment, choosing a preset or layout, or when a configure, find_package, install or deployment fails with a [cs_*] / [csCMake] message. Not for developing csCMake itself.
 ---
 
 # Using csCMake
@@ -61,7 +61,7 @@ presets (cache variables, per OS values, own folders): the levels of
 | install into a component | `cs_install_target(t COMPONENT c [DEFAULT])` | |
 | use another csCMake package | `cs_find_package(t PUBLIC myLib COMPONENTS core REQUIRED CONFIG)`, link `myLib::core` | |
 | a library developed together | `add_subdirectory(../myLib myLib)` (nested csCMake project, own namespace) | |
-| warnings, sanitizers, hardening, clang-tidy | `DEFAULT_COMPILE_PROFILES` of `cs_initialize_project`, `cs_target_use_compile_profiles`, own profiles with `cs_add_compile_profile_rule` | `target_compile_options` for those |
+| warnings, sanitizers, hardening | `DEFAULT_COMPILE_PROFILES` of `cs_initialize_project`, `cs_target_use_compile_profiles`, own profiles with `cs_add_compile_profile_rule` | `target_compile_options` for those |
 | looser tests / samples | `set(CSCMAKE_DEFAULT_COMPILE_PROFILES ...)` in their folder before their targets | |
 | every installed header compiles alone | `cs_target_check_installed_headers(t)` | |
 | OpenMP | `cs_target_use_openmp(t PUBLIC)` | |
@@ -94,7 +94,7 @@ cs_initialize_project(
 
 Shipped: the levels of checks `cscmake_checks_none` / `cscmake_checks_basic` / `cscmake_checks_standard` /
 `cscmake_checks_strict` (each with the MSVC basics `/MP`, `/Zc:__cplusplus`), `cscmake_sanitize_undefined`, `cscmake_sanitize_address`, `cscmake_hardening_fast`,
-`cscmake_hardening_debug`, `cscmake_clang_tidy`. The default of `cs_initialize_project`: `cscmake_checks_basic`.
+`cscmake_hardening_debug`. The default of `cs_initialize_project`: `cscmake_checks_basic`.
 
 Levels: every level turns on the same warnings; a level decides which are errors. `basic` (the default, anything):
 bugs and time sinks (missing `return`, member init order, shadowed names, missing `override`, address of a local
@@ -115,7 +115,7 @@ cs_initialize_project(... DEFAULT_COMPILE_PROFILES myApp_policy)
 
 Options and definitions stay private to the target; link options of static / object libraries propagate (sanitizer
 runtimes). Conditions: `CONFIGS`, `COMPILERS` (`CMAKE_CXX_COMPILER_ID`), `FRONTENDS` (`GNU` / `MSVC`), `PLATFORMS`,
-`LANGUAGES` (default `CXX`). clang-tidy does not run with Visual Studio or Xcode generators.
+`LANGUAGES` (default `CXX`).
 
 ## Presets and building
 

@@ -1,7 +1,7 @@
 # Compile profiles
 
-A compile profile is a named set of compile options, definitions, link options and checks (clang-tidy), each under
-conditions on the build. A project chooses which profiles every target gets, and adds more for some targets.
+A compile profile is a named set of compile options, definitions and link options, each under conditions on the
+build. A project chooses which profiles every target gets, and adds more for some targets.
 
 ## Rules
 
@@ -18,7 +18,7 @@ cs_add_compile_profile_rule(
   COMPILE_OPTIONS -fno-inline
   COMPILE_DEFINITIONS MY_CHECKS=1
   LINK_OPTIONS ...
-  PROFILES cscmake_sanitize_undefined cscmake_clang_tidy)   # other profiles, under the same conditions
+  PROFILES cscmake_sanitize_undefined)   # other profiles, under the same conditions
 ```
 
 Every condition is optional: a rule without conditions always applies. The conditions of a rule also apply to the
@@ -50,13 +50,6 @@ samples) can set its own before creating its targets.
   executable linking the library must link it too).
 - INTERFACE libraries get nothing: they compile nothing.
 
-## clang-tidy
-
-A rule with `CLANG_TIDY` (or the profile `cscmake_clang_tidy`) runs clang-tidy on the sources of the target while
-compiling them, with the checks of the `.clang-tidy` file of the project. Where such a rule matches the build, the
-configure fails without clang-tidy (install it, or set `CSCMAKE_CLANG_TIDY_EXE`). The Visual Studio and Xcode generators do
-not run it: csCMake prints a warning.
-
 ## Profiles shipped with csCMake
 
 | Profile | Contents |
@@ -69,7 +62,6 @@ not run it: csCMake prints a warning.
 | `cscmake_sanitize_address` | AddressSanitizer (GCC, Clang, AppleClang on Linux and macOS; MSVC `/fsanitize=address`) |
 | `cscmake_hardening_fast` | cheap standard library checks, usable in release builds |
 | `cscmake_hardening_debug` | every standard library check, expensive, for test configurations |
-| `cscmake_clang_tidy` | clang-tidy |
 
 ## Levels of checks
 
@@ -134,8 +126,7 @@ MSVC warning level and `/WX` in `strict`, no E1 / E2 errors.
 
 Null pointer dereferences are not a warning: GCC's `-Wnull-dereference` reports false positives in optimized code
 inlined from header libraries (e.g. Eigen). They are found at run time by `cscmake_sanitize_undefined` and statically by
-`cscmake_clang_tidy` (the `clang-analyzer-core.NullDereference` check, on unless the project's `.clang-tidy` turns it
-off).
+clang-tidy (the `clang-analyzer-core.NullDereference` check).
 
 To see every warning of a level at once, without stopping at the first file that fails, build with keep-going:
 `cmake --build --preset <preset> -- -k 0` (Ninja).
@@ -174,14 +165,12 @@ an application less. A project defines its own profile and makes it the default:
 
 ```cmake
 # core library: strict checks, every standard library check while developing, the cheap ones when shipped,
-# sanitizers and clang-tidy in a Paranoid configuration
+# sanitizers in a Paranoid configuration
 cs_add_compile_profile_rule(PROFILE myCore_policy PROFILES cscmake_checks_strict)
 cs_add_compile_profile_rule(PROFILE myCore_policy CONFIGS Debug Paranoid PROFILES cscmake_hardening_debug)
 cs_add_compile_profile_rule(PROFILE myCore_policy CONFIGS Release RelWithDebInfo PROFILES cscmake_hardening_fast)
 cs_add_compile_profile_rule(PROFILE myCore_policy CONFIGS Paranoid
                             PROFILES cscmake_sanitize_undefined cscmake_sanitize_address)
-cs_add_compile_profile_rule(PROFILE myCore_policy CONFIGS Paranoid COMPILERS Clang PLATFORMS Linux
-                            PROFILES cscmake_clang_tidy)
 
 # application: standard checks, standard library checks in Debug
 cs_add_compile_profile_rule(PROFILE myApp_policy PROFILES cscmake_checks_standard)

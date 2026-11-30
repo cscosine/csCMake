@@ -47,16 +47,18 @@ The open work of csCMake: one line per item, by area. Done items are removed (th
 Guiding constraint: a core library is stricter than an application, a sample or a tool; the tests and samples of a
 project may be looser than its library.
 
-- [ ] Per-target exceptions: `cs_target_exclude_compile_profiles(<target> <profile>...)` (vendored or generated code);
-  generated sources (Qt `moc` / `uic`) marked `SKIP_LINTING`.
+- [ ] Per-target exceptions: `cs_target_exclude_compile_profiles(<target> <profile>...)` (vendored or generated code;
+  a CUDA target kept out of the `Sanitize` configuration while the C++ targets of the project are instrumented: its
+  `.cu` files already are not, the sanitizer options apply to C / C++ sources only); generated sources (Qt `moc` /
+  `uic`) marked `SKIP_LINTING`. When a project needs it.
+- [ ] Sanitizer options of a project's tests, documented in the guide with an example: `ASAN_OPTIONS` /
+  `LSAN_OPTIONS` (a suppressions file, e.g. Qt's leaks at exit) and `protect_shadow_gap=0` for tests running CUDA
+  kernels, set by the project on its tests (`set_tests_properties(... ENVIRONMENT ...)`). When a project needs it.
 - [ ] More profiles: `cscmake_conformance` (MSVC `/Zc:preprocessor /utf-8 /permissive-`), `cscmake_hardening_release`
   (`-D_FORTIFY_SOURCE=3 -fstack-protector-strong -fcf-protection`, MSVC `/sdl /guard:cf`), `cscmake_sanitize_thread`,
   `cscmake_sanitize_undefined_fatal` (`-fno-sanitize-recover=all`), `cscmake_coverage` (GCC `--coverage`, Clang
   source-based) with a report target (gcovr / llvm-cov, HTML + Cobertura) for CI.
-- [ ] Other analyzers as rule fields like `CLANG_TIDY`: `CPPCHECK`, `IWYU`; clang-tidy fixes export
-  (`<LANG>_CLANG_TIDY_EXPORT_FIXES_DIR`); MSVC `/analyze`.
-- [ ] clang-tidy matured on a real library first (a profile in a Paranoid or Lint configuration, its `.clang-tidy`),
-  then `.clang-tidy` tiers (core, app, sample; `InheritParentConfig: true` for tests and samples) in the template.
+- [ ] Other analyzers, run like clang-tidy (a target over the compile database): cppcheck, IWYU; MSVC `/analyze`.
 - [ ] Warnings from a nested csCMake project: its targets are not `SYSTEM` for the outer project, its headers trigger
   the outer project's warnings: mark them `SYSTEM` for the consumers.
 

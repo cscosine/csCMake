@@ -59,7 +59,7 @@ builds, tests and installs.
 
 ## Compile profiles instead of option targets
 
-Warnings, sanitizers, standard library hardening and clang-tidy are named *profiles*: rules with conditions on the
+Warnings, sanitizers and standard library hardening are named *profiles*: rules with conditions on the
 configuration, the compiler, its command-line style and the platform, applied per target when the project is
 finalized.
 Their compile options are `PRIVATE`: a library's warnings never reach its consumers.

@@ -124,31 +124,31 @@ function(_cs_add_default_build_configuration_mapped config base_config_and_fallb
   message(DEBUG "configuration ${config}: imported targets use ${base_config_and_fallback}")
 endfunction()
 
-# Add the custom configuration config, a copy of base_config with its own postfix.
+# Add the custom configuration config, a copy of base_config (a configuration defined before it, default or custom)
+# with its own postfix.
 #
 # Writes:
 #
-# * global property CSCMAKE_BUILD_CONFIGURATIONS
+# * global property CSCMAKE_BUILD_CONFIGURATIONS, CSCMAKE_BUILD_CONFIGURATION_<config>_BASE
 # * variable CSCMAKE_<CONFIG>_POSTFIX: project scope
 function(_cs_add_custom_build_configuration config base_config postfix base_config_and_fallback)
   cs_get_build_configurations(configs_list)
-  _cs_get_default_build_configurations(configs_list_default)
 
-  if(NOT "${config}" IN_LIST configs_list)
-    list(APPEND configs_list ${config})
-  else()
+  if("${config}" IN_LIST configs_list)
     message(FATAL_ERROR "[cs_initialize_project] CUSTOM_CONFIG ${config}: the configuration is already defined")
   endif()
-
-  if(NOT "${base_config}" IN_LIST configs_list_default)
+  if(NOT "${base_config}" IN_LIST configs_list)
     message(
       FATAL_ERROR
-      "[cs_initialize_project] CUSTOM_CONFIG ${config}: BASED_ON ${base_config} is not a DEFAULT_CONFIG "
-      "(${configs_list_default})"
+      "[cs_initialize_project] CUSTOM_CONFIG ${config}: BASED_ON ${base_config} is not a configuration defined "
+      "before it (${configs_list})"
     )
-  else()
-    _cs_copy_build_configuration(${base_config} ${config} "${base_config_and_fallback}")
   endif()
+  list(APPEND configs_list ${config})
+
+  _cs_imported_configs_of_custom_configuration(${base_config} "${base_config_and_fallback}" imported_configs)
+  _cs_copy_build_configuration(${base_config} ${config} "${imported_configs}")
+  set_property(GLOBAL PROPERTY CSCMAKE_BUILD_CONFIGURATION_${config}_BASE ${base_config})
 
   string(TOUPPER "${config}" config_upper)
 
@@ -156,6 +156,98 @@ function(_cs_add_custom_build_configuration config base_config postfix base_conf
   _cs_set_in_project_scope(CSCMAKE_${config_upper}_POSTFIX "${postfix}")
 
   set_property(GLOBAL PROPERTY CSCMAKE_BUILD_CONFIGURATIONS ${configs_list})
+endfunction()
+
+# Return in out the configurations of imported targets for a custom configuration based on base_config: the given ones
+# (base_config_and_fallback), then those of base_config when it is a custom configuration too (each once, the empty
+# entry, "the imported configuration without a mapping", last).
+#
+# Reads:
+#
+# * global property _CSCMAKE_BUILD_CONFIGURATION_<config>_IMPORTED_CONFIGS
+function(_cs_imported_configs_of_custom_configuration base_config base_config_and_fallback out)
+  set(configs "${base_config_and_fallback}")
+  get_property(base_configs GLOBAL PROPERTY _CSCMAKE_BUILD_CONFIGURATION_${base_config}_IMPORTED_CONFIGS)
+  set(with_empty FALSE)
+  set(merged "")
+  foreach(imported_config IN LISTS configs base_configs)
+    if("${imported_config}" STREQUAL "")
+      set(with_empty TRUE)
+    elseif(NOT imported_config IN_LIST merged)
+      list(APPEND merged ${imported_config})
+    endif()
+  endforeach()
+  if(with_empty)
+    list(APPEND merged "")
+  endif()
+  set(${out} "${merged}" PARENT_SCOPE)
+endfunction()
+
+#.rst:
+# .. command:: cs_get_configuration_bases
+#
+#   Return the configurations a configuration is based on, nearest first.
+#
+#   .. code-block:: cmake
+#
+#     cs_get_configuration_bases(<config> <out-var>)
+#
+#   A custom configuration (``CUSTOM_CONFIG ... BASED_ON`` of :command:`cs_initialize_project`) is based on a
+#   configuration defined before it, default or custom: with ``Paranoid`` based on ``Debug`` and ``Coverage`` based on
+#   ``Paranoid``, the bases of ``Coverage`` are ``Paranoid;Debug``. Empty for a default configuration and for a name
+#   that is not a configuration of the build. For the settings a project keeps per configuration (e.g. a default of
+#   its own per configuration): a configuration without its own value takes the one of its nearest base.
+#
+#   ``<config>``
+#     A configuration of the build.
+#
+#   ``<out-var>``
+#     The variable to set, in the scope of the caller.
+#
+#   :Reads: :prop_gbl:`CSCMAKE_BUILD_CONFIGURATION_<config>_BASE`
+function(cs_get_configuration_bases config out)
+  set(bases "")
+  set(current "${config}")
+  while(TRUE)
+    get_property(base GLOBAL PROPERTY CSCMAKE_BUILD_CONFIGURATION_${current}_BASE)
+    if("${base}" STREQUAL "")
+      break()
+    endif()
+    list(APPEND bases ${base})
+    set(current ${base})
+  endwhile()
+  set(${out} "${bases}" PARENT_SCOPE)
+endfunction()
+
+# Return in out the configurations of configs plus the custom configurations that inherit their compile profile rules:
+# a custom configuration inherits the rules of its base when the base is a custom configuration too (Coverage based on
+# Paranoid gets the CONFIGS Paranoid rules), transitively; never those of a default configuration (Paranoid based on
+# Debug does not get the CONFIGS Debug rules).
+#
+# Reads:
+#
+# * global property CSCMAKE_BUILD_CONFIGURATIONS, CSCMAKE_BUILD_CONFIGURATION_<config>_BASE
+function(_cs_configs_with_inheriting configs out)
+  set(result "${configs}")
+  cs_get_build_configurations(build_configs)
+  foreach(config ${build_configs})
+    if(config IN_LIST result)
+      continue()
+    endif()
+    cs_get_configuration_bases(${config} bases)
+    foreach(base ${bases})
+      # only the custom bases pass their rules on: stop at the first default one
+      get_property(base_of_base GLOBAL PROPERTY CSCMAKE_BUILD_CONFIGURATION_${base}_BASE)
+      if("${base_of_base}" STREQUAL "")
+        break()
+      endif()
+      if(base IN_LIST configs)
+        list(APPEND result ${config})
+        break()
+      endif()
+    endforeach()
+  endforeach()
+  set(${out} "${result}" PARENT_SCOPE)
 endfunction()
 
 # Split the base configuration and its fallbacks of DEFAULT_CONFIG_MAPPED / CUSTOM_CONFIG ("Release,Debug" or "Release")
@@ -542,6 +634,7 @@ endfunction()
 #   overridable
 # * cache variable CSCMAKE_MSVC_RUNTIME_LIBRARY_<CONFIG>: copy of the base configuration, overridable
 # * variable CMAKE_MAP_IMPORTED_CONFIG_<CONFIG>: project scope
+# * global property _CSCMAKE_BUILD_CONFIGURATION_<config>_IMPORTED_CONFIGS: the same list
 function(_cs_copy_build_configuration config_from_in config_to_in base_config_and_fallback)
   _cs_get_per_config_variables(config_var_list)
 
@@ -570,6 +663,10 @@ function(_cs_copy_build_configuration config_from_in config_to_in base_config_an
   # TODO(sc) consider also DEBUG_CONFIGURATIONS global property  ?
 
   _cs_set_in_project_scope(CMAKE_MAP_IMPORTED_CONFIG_${config_to} "${base_config_and_fallback}")
+  set_property(
+    GLOBAL
+    PROPERTY _CSCMAKE_BUILD_CONFIGURATION_${config_to_in}_IMPORTED_CONFIGS "${base_config_and_fallback}"
+  )
   message(DEBUG "configuration ${config_to_in}: imported targets use ${base_config_and_fallback}")
 
   # the MSVC runtime library of the configuration it is based on (overridable, like the copies above)
@@ -626,6 +723,16 @@ endfunction()
 #
 #   How a configuration is defined: ``default``, ``mapped <fallbacks>`` or ``custom <base and fallbacks> postfix
 #   <postfix>`` (a nested project must define it the same way).
+#
+# .. prop_gbl:: CSCMAKE_BUILD_CONFIGURATION_<config>_BASE
+#
+#   The configuration a custom configuration is based on (the first one of ``BASED_ON``); not set for a default
+#   configuration. The whole chain: :command:`cs_get_configuration_bases`.
+#
+# .. prop_gbl:: _CSCMAKE_BUILD_CONFIGURATION_<config>_IMPORTED_CONFIGS
+#
+#   Internal: the configurations of imported targets of a custom configuration (its
+#   :variable:`CMAKE_MAP_IMPORTED_CONFIG_<CONFIG>`), passed on to the custom configurations based on it.
 #
 # .. prop_gbl:: CSCMAKE_PER_CONFIG_VARIABLES
 #

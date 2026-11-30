@@ -28,7 +28,7 @@ cs_add_library(lib STATIC lib.cpp)
         + use
         + after_finalize(
             """
-foreach(property COMPILE_OPTIONS COMPILE_DEFINITIONS LINK_OPTIONS INTERFACE_LINK_OPTIONS CXX_CLANG_TIDY)
+foreach(property COMPILE_OPTIONS COMPILE_DEFINITIONS LINK_OPTIONS INTERFACE_LINK_OPTIONS)
   get_target_property(value lib ${property})
   cstest_report(${property} "${value}")
 endforeach()
@@ -171,22 +171,9 @@ def test_unknown_profile(tmp_path: Path) -> None:
     assert "compile profile nope of lib is not defined" in " ".join(result.output.split())
 
 
-@pytest.mark.parametrize(
-    ("configs", "required"), [("", True), (" CONFIGS Release", False)], ids=["matching", "not-in-build"]
-)
-def test_clang_tidy_is_mandatory_where_the_rule_matches(tmp_path: Path, configs: str, required: bool) -> None:
-    """The build is Debug: a clang-tidy rule for Release does not need clang-tidy (and does not set it)."""
-    rules = f"cs_add_compile_profile_rule(PROFILE tidy{configs} CLANG_TIDY)\n"
-    result = configure(
-        tmp_path,
-        _body(rules, "cs_target_use_compile_profiles(lib tidy)\n"),
-        FILES,
-        args=["-DCSCMAKE_CLANG_TIDY_EXE=/nonexistent/clang-tidy"],
-    )
+def test_clang_tidy_is_not_a_rule_field(tmp_path: Path) -> None:
+    """clang-tidy runs from the tidy target, not at compile time: CLANG_TIDY is not a keyword of a rule."""
+    result = configure(tmp_path, _body("cs_add_compile_profile_rule(PROFILE tidy CLANG_TIDY)\n"), FILES)
 
-    if required:
-        assert result.returncode != 0
-        assert "clang-tidy is required" in " ".join(result.output.split())
-    else:
-        assert result.returncode == 0, result.output
-        assert result.reports["CXX_CLANG_TIDY"] == "value-NOTFOUND"
+    assert result.returncode != 0
+    assert "unparsed: CLANG_TIDY" in " ".join(result.output.split())

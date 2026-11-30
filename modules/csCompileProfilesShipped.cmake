@@ -32,9 +32,6 @@
 # ``cscmake_hardening_debug``
 #   Every standard library check, expensive, for test configurations: ``_GLIBCXX_ASSERTIONS``,
 #   ``_LIBCPP_HARDENING_MODE_DEBUG``.
-#
-# ``cscmake_clang_tidy``
-#   clang-tidy, with the checks of the ``.clang-tidy`` of the project.
 
 include_guard(GLOBAL)
 include(modules/csCompileProfiles)
@@ -84,8 +81,6 @@ function(_cs_add_cscmake_compile_profiles)
     COMPILE_OPTIONS ${hardening_options}
     COMPILE_DEFINITIONS _GLIBCXX_ASSERTIONS _LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_DEBUG
   )
-
-  cs_add_compile_profile_rule(PROFILE cscmake_clang_tidy CLANG_TIDY)
 endfunction()
 
 # The levels of checks: cscmake_checks_none, cscmake_checks_basic, cscmake_checks_standard, cscmake_checks_strict. Each

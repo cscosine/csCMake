@@ -15,15 +15,8 @@ include(csCMake)
 # standard library checks: every one in the development configurations, the cheap ones in the shipped ones
 cs_add_compile_profile_rule(PROFILE csSmokeBase_checks CONFIGS Debug Paranoid PROFILES cscmake_hardening_debug)
 cs_add_compile_profile_rule(PROFILE csSmokeBase_checks CONFIGS Release RelWithDebInfo PROFILES cscmake_hardening_fast)
-# Paranoid: undefined behavior sanitizer, clang-tidy with Clang on Linux (.clang-tidy)
+# Paranoid: undefined behavior sanitizer
 cs_add_compile_profile_rule(PROFILE csSmokeBase_checks CONFIGS Paranoid PROFILES cscmake_sanitize_undefined)
-cs_add_compile_profile_rule(
-  PROFILE csSmokeBase_checks
-  CONFIGS Paranoid
-  COMPILERS Clang
-  PLATFORMS Linux
-  PROFILES cscmake_clang_tidy
-)
 
 cs_initialize_project(
   NAMESPACE csSmokeBase

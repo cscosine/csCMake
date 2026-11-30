@@ -190,7 +190,7 @@ you the folder loads the Qt of the system, or which packages the other machine n
 
 ## Also in the box
 
-- **Compile profiles**: warnings, warnings as errors, sanitizers, standard library hardening and clang-tidy, the same
+- **Compile profiles**: warnings, warnings as errors, sanitizers and standard library hardening, the same
   checks on every compiler, by configuration, per project or per target.
 - **Runtime dependencies**: the shared libraries each target needs, per configuration; found by the Visual Studio
   debugger, and by the installed executables of a package (relative install RPATH).
