@@ -84,6 +84,8 @@ project may be looser than its library.
 
 ## Documentation
 
+- [ ] Presentation and adoption by small organisations (homepage, adoption and migration guides, comparison, slides,
+  consumption without the workspace): the plan PLAN-cscmake-adoption in `cscosine/.github/plans/`.
 - [ ] The docs zip opened offline shows the Mermaid diagrams as text (Mermaid is loaded from a CDN): ship Mermaid in
   the docs (and its licence on the Licences page) if offline diagrams are wanted.
 
