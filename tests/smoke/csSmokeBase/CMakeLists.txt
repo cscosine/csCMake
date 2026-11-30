@@ -24,6 +24,8 @@ cs_initialize_project(
   DEFAULT_CONFIG_MAPPED RelWithDebInfo
   MAPPED_TO "RelWithDebInfo,Release,"
   DEFAULT_COMPILE_PROFILES cscmake_checks_basic csSmokeBase_checks
+  COVERAGE_MINIMUM_LINES 100
+  COVERAGE_MINIMUM_BRANCHES 100
 )
 
 add_subdirectory(csSmokeBase)

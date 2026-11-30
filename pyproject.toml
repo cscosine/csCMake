@@ -32,7 +32,7 @@ cscmake-release = "cscmake.devtools.release:main"
 # clang-tidy of the target tidy (its tests, the quality workflows of csSmokeBase): the version the cs-project-template
 # pins, the rules measured on it
 smoke = [
-    "cs-pre-commit-hooks @ git+https://github.com/cscosine/cs-pre-commit-hooks@v1.0.0",
+    "cs-pre-commit-hooks @ git+https://github.com/cscosine/cs-pre-commit-hooks@v1.1.0",
     "clang-tidy==20.1.0",
 ]
 dev = [
