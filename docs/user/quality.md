@@ -1,6 +1,52 @@
 # Quality targets
 
-csCMake adds targets that check a project beyond its build, the same way in every project, locally and in CI.
+csCMake adds targets that check a project beyond its build, the same way in every project, locally and in CI:
+`tidy` (static analysis) and `coverage` (the coverage of the tests).
+
+## Tidy
+
+Every build with a compile database (the Ninja generators: csCMake turns `CMAKE_EXPORT_COMPILE_COMMANDS` on; Makefiles
+when the project does) has the target `tidy`:
+
+```bash
+cmake --build <build> --target tidy
+```
+
+It runs clang-tidy, with the checks of the project's `.clang-tidy`, on every C and C++ source of the csCMake targets,
+in one configuration: `Paranoid` when the build has it (the most asserts compiled, so clang-tidy sees the code inside
+them), else `Debug`; with a single-config generator the configuration of the build. One command per file: the build
+tool runs them in parallel, and reruns only the files that changed, or whose headers, compile command or `.clang-tidy`
+changed. Nothing needs to be built first.
+
+**Errors and warnings follow the level of checks** ([Compile profiles](compile-profiles.md#levels-of-checks)), as the
+compiler warnings do: one list of checks, the level decides which findings are errors.
+
+| Level of the target | Errors | Warnings |
+|---|---|---|
+| `cscmake_checks_none` | not analysed | |
+| `cscmake_checks_basic` | T1: the bugs (`clang-analyzer-core.*`, `bugprone-use-after-move`, ...) | the other checks |
+| `cscmake_checks_standard` | T1, T2: likely bugs, costs, ownership, naming (`bugprone-*`, `performance-*`, `readability-identifier-naming`, ...) | the other checks |
+| `cscmake_checks_strict` | every check | |
+
+The sets are those of the cscosine C++ rules (cs-cpp-rules, `references/levels.md`); a project never writes
+`WarningsAsErrors` in its `.clang-tidy`.
+
+**A header takes the level of the target that owns it**: the target listing it (`cs_target_sources`), else the target
+of the deepest folder holding it. A finding in a header of a `strict` library is an error also when clang-tidy sees it
+from the files of the library's `standard` tests. Each finding is reported once, however many files include it.
+
+**The report**: the findings printed as compiler messages (`file:line:column: error: ... [check] (target: level)`,
+clickable in an IDE), in `<build>/tidy/findings.txt` and `summary.md`; the target fails on an error. Left out: files in
+the build folder, files no target owns, targets at level `none`, and the compiler's own warnings
+(`clang-diagnostic-*`: the build reports them); a file clang-tidy cannot compile is an error.
+
+**Which clang-tidy**: the one of the project's `.venv` (the cs-project-template pins one version: the same findings
+locally and in CI), else the one of the system; 17 or newer. Its path is the cache variable `CSCMAKE_CLANG_TIDY`
+(delete the entry after creating the `.venv`). Without one the target fails with a message. The OpenMP header of the
+compiler is given to clang-tidy (the PyPI clang-tidy has none).
+
+**Not available** with the Visual Studio and Xcode generators (no compile database). In the editor, clangd shows the
+same findings while typing.
 
 ## Coverage
 

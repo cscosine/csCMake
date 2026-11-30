@@ -7,6 +7,13 @@ package, the documentation): GitHub Releases of this repository. How a release i
 
 ## v1.3.0 (unreleased)
 
+- **New: the target `tidy`**, in every build with a compile database (Ninja, Makefiles): clang-tidy with the project's
+  `.clang-tidy` on the C / C++ sources of the csCMake targets, in Paranoid (else Debug), one command per file (parallel,
+  rerun only for what changed). Each finding is an error or a warning by the level of checks of the target owning its
+  file (`basic`: the bugs, T1; `standard`: also T2; `strict`: every check; `none`: not analysed); a header takes the
+  level of its library. Fails on an error. clang-tidy 17 or newer, from the project's `.venv` first
+  ([Quality targets](docs/user/quality.md#tidy)).
+
 - **New: the target `coverage`**, in a build with the `Coverage` configuration, built in it (Clang, AppleClang): the
   tests run instrumented, `llvm-cov` writes the report in `<build>/coverage` (HTML, lcov, a summary of line and branch
   coverage), and the target fails when a test fails or when the coverage is below the minimum of the project,

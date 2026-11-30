@@ -16,6 +16,20 @@
 #   default 0: the report only). Clang and AppleClang with the GNU command line, ``llvm-cov`` and ``llvm-profdata`` of
 #   the compiler (next to it, else ``llvm-cov-<major>``; AppleClang: ``xcrun``). Fails in another configuration than
 #   ``Coverage``, and with another compiler.
+#
+# ``tidy``
+#   Where the generator writes a compile database (Ninja, Makefiles; :variable:`CMAKE_EXPORT_COMPILE_COMMANDS`):
+#   clang-tidy, with the ``.clang-tidy`` of the project, on every C and C++ source of the csCMake targets whose level of
+#   checks is not ``none``, in one configuration: Paranoid, else Debug (a single-config generator: the one of the
+#   build). One command per file, run in parallel by the build tool, rerun when the file, a header it includes, its
+#   compile command or the ``.clang-tidy`` change. Each finding is judged by the level of the target owning its file
+#   (the target listing it, else the one of the deepest folder holding it; a header of a ``strict`` library is
+#   ``strict`` also from the files of its ``standard`` tests): an error when its check is an error of that level
+#   (``basic``: T1, ``standard``: T1 and T2, ``strict``: every check), else a warning. Printed as compiler messages,
+#   written in ``<build>/tidy/findings.txt`` and ``summary.md``; fails on an error. Left out: the build folder, files
+#   no target owns, targets at level ``none``, the compiler's own warnings (``clang-diagnostic-*``). clang-tidy: the one
+#   of the ``.venv`` of the top source folder, else of the system, 17 or newer (:variable:`CSCMAKE_CLANG_TIDY`); else
+#   the target fails with a message.
 
 include_guard(GLOBAL)
 include(modules/csBuildConfigurations)
@@ -44,6 +58,7 @@ function(_cs_add_quality_targets)
   if("Coverage" IN_LIST configs)
     _cs_add_coverage_targets()
   endif()
+  _cs_add_tidy_target()
 endfunction()
 
 # Return in out the targets built by the build (not imported, not utility), from dir and its subfolders.
@@ -231,9 +246,312 @@ function(_cs_add_coverage_targets)
   )
 endfunction()
 
+# --- tidy -------------------------------------------------------------------------------------------------------------
+
+# Return in out the configuration the target tidy analyses: with a single-config generator the one of the build, else
+# Paranoid, else Debug, else the first one.
+function(_cs_tidy_config out)
+  get_property(multi_config GLOBAL PROPERTY GENERATOR_IS_MULTI_CONFIG)
+  cs_get_build_configurations(configs)
+  if(NOT multi_config)
+    set(config "${CMAKE_BUILD_TYPE}")
+  elseif("Paranoid" IN_LIST configs)
+    set(config Paranoid)
+  elseif("Debug" IN_LIST configs)
+    set(config Debug)
+  else()
+    list(GET configs 0 config)
+  endif()
+  set(${out} "${config}" PARENT_SCOPE)
+endfunction()
+
+# Return in levels_out the levels of checks (none, basic, standard, strict) in profile and the profiles of its rules,
+# recursively (visited: the profiles already seen).
+#
+# Reads:
+#
+# * global property CSCMAKE_COMPILE_PROFILE_<profile>_RULES, _CSCMAKE_COMPILE_PROFILE_RULE_<rule>_PROFILES
+function(_cs_profile_check_levels profile visited levels_out)
+  set(levels "")
+  if(profile MATCHES "^cscmake_checks_(none|basic|standard|strict)$")
+    set(levels ${CMAKE_MATCH_1})
+  endif()
+  list(APPEND visited ${profile})
+  get_property(rules GLOBAL PROPERTY CSCMAKE_COMPILE_PROFILE_${profile}_RULES)
+  foreach(rule ${rules})
+    get_property(nested GLOBAL PROPERTY _CSCMAKE_COMPILE_PROFILE_RULE_${rule}_PROFILES)
+    foreach(nested_profile ${nested})
+      if(NOT nested_profile IN_LIST visited)
+        _cs_profile_check_levels(${nested_profile} "${visited}" nested_levels)
+        list(APPEND levels ${nested_levels})
+      endif()
+    endforeach()
+  endforeach()
+  set(${levels_out} "${levels}" PARENT_SCOPE)
+endfunction()
+
+# Return in out the level of checks of target_name: the strictest of its compile profiles (as the compiler errors of two
+# levels add up); none when it has no level.
+function(_cs_target_check_level target_name out)
+  _cs_get_target_compile_profiles(${target_name} profiles)
+  set(levels "")
+  foreach(profile ${profiles})
+    _cs_profile_check_levels(${profile} "" profile_levels)
+    list(APPEND levels ${profile_levels})
+  endforeach()
+  set(level none)
+  foreach(candidate basic standard strict)
+    if(candidate IN_LIST levels)
+      set(level ${candidate})
+    endif()
+  endforeach()
+  set(${out} ${level} PARENT_SCOPE)
+endfunction()
+
+# Return in out the files of target_name (SOURCES and INTERFACE_SOURCES; cs_target_sources wraps them in
+# $<BUILD_INTERFACE:...>), absolute; other generator expressions skipped.
+function(_cs_target_files target_name out)
+  get_target_property(dir ${target_name} SOURCE_DIR)
+  set(files "")
+  foreach(property SOURCES INTERFACE_SOURCES)
+    get_target_property(sources ${target_name} ${property})
+    if(NOT sources)
+      continue()
+    endif()
+    foreach(source ${sources})
+      if(source MATCHES "^\\$<BUILD_INTERFACE:([^>]*)>$")
+        set(source "${CMAKE_MATCH_1}")
+      elseif(source MATCHES "\\$<")
+        continue()
+      endif()
+      cmake_path(ABSOLUTE_PATH source BASE_DIRECTORY "${dir}" NORMALIZE OUTPUT_VARIABLE file)
+      list(APPEND files "${file}")
+    endforeach()
+  endforeach()
+  list(REMOVE_DUPLICATES files)
+  set(${out} "${files}" PARENT_SCOPE)
+endfunction()
+
+# Find clang-tidy: in the .venv of the top source folder (the version the project pins), else on the system. Return in
+# problem_out why it cannot run (not found, older than 17), empty when it can.
+#
+# Writes:
+#
+# * cache variable CSCMAKE_CLANG_TIDY
+function(_cs_find_clang_tidy problem_out)
+  find_program(
+    CSCMAKE_CLANG_TIDY
+    NAMES clang-tidy
+    PATHS "${CMAKE_SOURCE_DIR}/.venv/bin" "${CMAKE_SOURCE_DIR}/.venv/Scripts"
+    NO_DEFAULT_PATH
+    DOC "csCMake: clang-tidy of the target tidy"
+  )
+  find_program(CSCMAKE_CLANG_TIDY NAMES clang-tidy DOC "csCMake: clang-tidy of the target tidy")
+  if(NOT CSCMAKE_CLANG_TIDY OR NOT EXISTS "${CSCMAKE_CLANG_TIDY}")
+    string(
+      CONCAT problem
+      "clang-tidy not found: install the project's .venv (it pins clang-tidy), or give it with "
+      "-DCSCMAKE_CLANG_TIDY=<path>"
+    )
+    set(${problem_out} "${problem}" PARENT_SCOPE)
+    return()
+  endif()
+  execute_process(COMMAND "${CSCMAKE_CLANG_TIDY}" --version OUTPUT_VARIABLE version_text ERROR_QUIET)
+  string(REGEX MATCH "version ([0-9]+)" version_match "${version_text}")
+  if(NOT CMAKE_MATCH_1 OR CMAKE_MATCH_1 LESS 17)
+    string(
+      CONCAT problem
+      "${CSCMAKE_CLANG_TIDY} is older than 17 (${CMAKE_MATCH_1}): install the project's .venv (it pins clang-tidy), or "
+      "give a newer one with -DCSCMAKE_CLANG_TIDY=<path>"
+    )
+    set(${problem_out} "${problem}" PARENT_SCOPE)
+    return()
+  endif()
+  set(${problem_out} "" PARENT_SCOPE)
+endfunction()
+
+# Return in out a folder holding only the omp.h of the C++ compiler, for clang-tidy (the PyPI clang-tidy has no omp.h;
+# the whole include folder of another compiler would replace its own headers); empty when the compiler has none.
+function(_cs_tidy_omp_dir out)
+  set(omp_h "")
+  if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+    execute_process(
+      COMMAND "${CMAKE_CXX_COMPILER}" -print-resource-dir
+      OUTPUT_VARIABLE resource_dir
+      OUTPUT_STRIP_TRAILING_WHITESPACE
+      ERROR_QUIET
+    )
+    set(omp_h "${resource_dir}/include/omp.h")
+  elseif(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+    execute_process(
+      COMMAND "${CMAKE_CXX_COMPILER}" -print-file-name=include/omp.h
+      OUTPUT_VARIABLE omp_h
+      OUTPUT_STRIP_TRAILING_WHITESPACE
+      ERROR_QUIET
+    )
+  endif()
+  set(dir "")
+  if(omp_h AND EXISTS "${omp_h}")
+    set(dir "${CMAKE_BINARY_DIR}/cscmake/tidy/omp")
+    file(COPY "${omp_h}" DESTINATION "${dir}")
+  endif()
+  set(${out} "${dir}" PARENT_SCOPE)
+endfunction()
+
+# Return in out the C and C++ sources compiled by target_name (absolute).
+function(_cs_tidy_target_sources target_name out)
+  get_target_property(type ${target_name} TYPE)
+  set(sources "")
+  if(type MATCHES "^(EXECUTABLE|STATIC_LIBRARY|SHARED_LIBRARY|MODULE_LIBRARY|OBJECT_LIBRARY)$")
+    _cs_target_files(${target_name} files)
+    foreach(file ${files})
+      if(file MATCHES "\\.(c|cc|cpp|cxx|c\\+\\+|C)$")
+        list(APPEND sources "${file}")
+      endif()
+    endforeach()
+  endif()
+  set(${out} "${sources}" PARENT_SCOPE)
+endfunction()
+
+# Write <build>/cscmake/tidy/owners.cmake: for each target of the csCMake projects, its level, folder and files (the
+# owner of a file: the target listing it, else the one of the deepest folder holding it). Return in targets_out the
+# targets with their level, in levels_out.
+#
+# Reads:
+#
+# * global property _CSCMAKE_QUALITY_NAMESPACES, CSCMAKE_<namespace>_PROJECT_TARGETS
+function(_cs_write_tidy_owners targets_out)
+  get_property(namespaces GLOBAL PROPERTY _CSCMAKE_QUALITY_NAMESPACES)
+  set(content "set(owner_targets \"\")\n")
+  set(targets "")
+  foreach(namespace ${namespaces})
+    get_property(project_targets GLOBAL PROPERTY CSCMAKE_${namespace}_PROJECT_TARGETS)
+    foreach(target_name ${project_targets})
+      _cs_target_check_level(${target_name} level)
+      get_target_property(dir ${target_name} SOURCE_DIR)
+      _cs_target_files(${target_name} files)
+      string(
+        APPEND content
+        "list(APPEND owner_targets [==[${target_name}]==])\n"
+        "set([==[owner_${target_name}_level]==] ${level})\n"
+        "set([==[owner_${target_name}_dir]==] [==[${dir}]==])\n"
+        "set([==[owner_${target_name}_files]==] [==[${files}]==])\n"
+      )
+      list(APPEND targets "${target_name}:${level}")
+    endforeach()
+  endforeach()
+  file(WRITE "${CMAKE_BINARY_DIR}/cscmake/tidy/owners.cmake" "${content}")
+  set(${targets_out} "${targets}" PARENT_SCOPE)
+endfunction()
+
+# Add the command running clang-tidy on file of target_name (id: its folder of results; settings: the -D arguments of
+# the script): its findings in <build>/cscmake/tidy/files/<id>/findings.txt, rerun when the file, a header it includes
+# (DEPFILE), its compile command or the .clang-tidy of the top folder change. Return the findings file in out.
+function(
+  _cs_add_tidy_file_command
+  target_name
+  file
+  id
+  settings
+  out
+)
+  _cs_get_root_dir(cscmake_root)
+  set(folder "${CMAKE_BINARY_DIR}/cscmake/tidy/files/${id}")
+  set(config_file "")
+  if(EXISTS "${CMAKE_SOURCE_DIR}/.clang-tidy")
+    set(config_file "${CMAKE_SOURCE_DIR}/.clang-tidy")
+  endif()
+  cmake_path(RELATIVE_PATH file BASE_DIRECTORY "${CMAKE_SOURCE_DIR}" OUTPUT_VARIABLE relative)
+  add_custom_command(
+    OUTPUT "${folder}/findings.txt"
+    COMMAND
+      "${CMAKE_COMMAND}" ${settings} "-Dfile=${file}" "-Dfolder=${folder}" -P
+      "${cscmake_root}/modules/scripts/csTidyFile.cmake"
+    DEPENDS "${file}" "${folder}/compile_commands.json" ${config_file}
+    DEPFILE "${folder}/findings.d"
+    COMMENT "clang-tidy ${relative} (${target_name})"
+    VERBATIM
+  )
+  set(${out} "${folder}/findings.txt" PARENT_SCOPE)
+endfunction()
+
+# Add the target tidy: clang-tidy on every C / C++ source of the csCMake targets whose level is not none, in the
+# configuration of _cs_tidy_config, one command per file, then the report (scripts/csTidyReport.cmake). Not with a
+# generator without a compile database (CMAKE_EXPORT_COMPILE_COMMANDS: Ninja, Makefiles).
+function(_cs_add_tidy_target)
+  if(NOT CMAKE_EXPORT_COMPILE_COMMANDS OR NOT CMAKE_GENERATOR MATCHES "Ninja|Makefiles")
+    message(
+      VERBOSE
+      "no target tidy: no compile database (Ninja and Makefiles generators, CMAKE_EXPORT_COMPILE_COMMANDS)"
+    )
+    return()
+  endif()
+  _cs_tidy_config(config)
+  _cs_find_clang_tidy(problem)
+  _cs_tidy_omp_dir(omp_dir)
+  _cs_write_tidy_owners(targets)
+  _cs_get_root_dir(cscmake_root)
+  set(scripts_dir "${cscmake_root}/modules/scripts")
+  set(tidy_dir "${CMAKE_BINARY_DIR}/cscmake/tidy")
+  set(settings "-Dclang_tidy=${CSCMAKE_CLANG_TIDY}" "-Dproblem=${problem}" "-Domp_dir=${omp_dir}")
+  set(entries "")
+  set(databases "")
+  set(findings "")
+  foreach(target_level ${targets})
+    string(REPLACE ":" ";" target_level "${target_level}")
+    list(GET target_level 0 target_name)
+    list(GET target_level 1 level)
+    if(level STREQUAL "none")
+      continue()
+    endif()
+    _cs_tidy_target_sources(${target_name} sources)
+    foreach(file ${sources})
+      string(MD5 id "${target_name}|${file}")
+      string(SUBSTRING "${id}" 0 16 id)
+      list(APPEND entries "${id}|${target_name}|${file}")
+      list(APPEND databases "${tidy_dir}/files/${id}/compile_commands.json")
+      _cs_add_tidy_file_command(${target_name} "${file}" ${id} "${settings}" finding)
+      list(APPEND findings "${finding}")
+    endforeach()
+  endforeach()
+  string(REPLACE ";" "\n" entries_text "${entries}")
+  file(WRITE "${tidy_dir}/entries.txt" "${entries_text}\n")
+  string(REPLACE ";" "\n" findings_text "${findings}")
+  file(WRITE "${tidy_dir}/findings-files.txt" "${findings_text}\n")
+  if(databases)
+    add_custom_command(
+      OUTPUT ${databases}
+      COMMAND
+        "${CMAKE_COMMAND}" "-Ddatabase=${CMAKE_BINARY_DIR}/compile_commands.json" "-Dconfig=${config}"
+        "-Dentries=${tidy_dir}/entries.txt" "-Dfolder=${tidy_dir}/files" -P "${scripts_dir}/csTidyPrepare.cmake"
+      DEPENDS "${CMAKE_BINARY_DIR}/compile_commands.json" "${tidy_dir}/entries.txt"
+      COMMENT "clang-tidy: the compile commands of ${config}"
+      VERBATIM
+    )
+  endif()
+  add_custom_target(
+    tidy
+    COMMAND
+      "${CMAKE_COMMAND}" "-Dfindings=${tidy_dir}/findings-files.txt" "-Downers=${tidy_dir}/owners.cmake"
+      "-Dbuild_dir=${CMAKE_BINARY_DIR}" "-Dconfig=${config}" "-Dout_dir=${CMAKE_BINARY_DIR}/tidy" -P
+      "${scripts_dir}/csTidyReport.cmake"
+    DEPENDS ${findings}
+    COMMENT "clang-tidy (${config})"
+    USES_TERMINAL
+    VERBATIM
+  )
+  list(LENGTH findings count)
+  message(VERBOSE "the target tidy: clang-tidy on ${count} files, configuration ${config}")
+endfunction()
+
 #.rst:
 # Variables
 # ^^^^^^^^^
+#
+# .. variable:: CSCMAKE_CLANG_TIDY
+#
+#   Cache variable: clang-tidy of the target ``tidy``: the one of the ``.venv`` of the top source folder, else of the
+#   system; 17 or newer.
 #
 # .. variable:: CSCMAKE_LLVM_COV
 #

@@ -1,9 +1,10 @@
-"""The quality targets of the build: coverage (csQuality.cmake, scripts/csCoverage.cmake)."""
+"""The quality targets of the build: coverage and tidy (csQuality.cmake, scripts/csCoverage.cmake, csTidy*.cmake)."""
 
 from __future__ import annotations
 
 import json
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -142,3 +143,111 @@ def test_the_minimum_is_a_percent(tmp_path: Path) -> None:
 
     assert result.returncode != 0
     assert "COVERAGE_MINIMUM_LINES is a percent, 0 to 100, got 101" in _text(result.output)
+
+
+# --- tidy ------------------------------------------------------------------------------------------------------------
+
+# the clang-tidy of the dev venv (pyproject.toml: the version the cs-project-template pins)
+CLANG_TIDY = Path(sys.executable).parent / ("clang-tidy.exe" if sys.platform == "win32" else "clang-tidy")
+TEMPLATE_CLANG_TIDY = """Checks: >
+  -*,
+  clang-analyzer-core.*,
+  bugprone-*,
+  modernize-use-nullptr
+HeaderFilterRegex: '.*'
+"""
+
+# a strict library with a header, its basic test, a target at level none: per file, the findings and their level
+TIDY_FILES = {
+    ".clang-tidy": TEMPLATE_CLANG_TIDY,
+    "mylib/CMakeLists.txt": (
+        "cs_add_library(mylib STATIC Lib.cpp)\n"
+        "cs_target_sources(mylib PUBLIC Lib.hpp)\n"
+        "target_include_directories(mylib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})\n"
+        "add_subdirectory(tests)\n"
+        "add_subdirectory(vendored)\n"
+    ),
+    # T3 (modernize-use-nullptr) in the header of the strict library: an error, whichever file includes it
+    "mylib/Lib.hpp": "#pragma once\nnamespace mylib {\ninline int* nothing() { return 0; }\nint half(int x);\n}\n",
+    "mylib/Lib.cpp": '#include "Lib.hpp"\nnamespace mylib {\nint half(int x) { return x / 2; }\n}\n',
+    "mylib/tests/CMakeLists.txt": (
+        "set(CSCMAKE_DEFAULT_COMPILE_PROFILES cscmake_checks_basic)\n"
+        "cs_add_executable(mylibTests TestLib.cpp)\n"
+        "target_link_libraries(mylibTests PRIVATE mylib)\n"
+    ),
+    # T3 in the basic test: a warning; T1 (a null dereference): an error
+    "mylib/tests/TestLib.cpp": (
+        '#include "Lib.hpp"\nint main() {\n  int* p = 0;\n  if (mylib::half(4) == 3) { return *p; }\n'
+        "  return mylib::nothing() == nullptr ? 0 : 1;\n}\n"
+    ),
+    # level none: not analysed
+    "mylib/vendored/CMakeLists.txt": (
+        "set(CSCMAKE_DEFAULT_COMPILE_PROFILES cscmake_checks_none)\ncs_add_library(vendored STATIC Vendored.cpp)\n"
+    ),
+    "mylib/vendored/Vendored.cpp": "int vendored() {\n  int* p = 0;\n  return *p;\n}\n",
+}
+
+
+def _tidy_body() -> str:
+    return (
+        "enable_language(CXX)\n"
+        "cs_initialize_project(NAMESPACE cstest CXX_STANDARD 17 DEFAULT_CONFIG Debug\n"
+        "  DEFAULT_COMPILE_PROFILES cscmake_checks_strict)\n"
+        "add_subdirectory(mylib)\n" + after_finalize("if(TARGET tidy)\n  cstest_report(tidy yes)\nendif()\n")
+    )
+
+
+def test_the_tidy_target_needs_a_compile_database(tmp_path: Path) -> None:
+    ninja = configure(tmp_path / "ninja", _tidy_body(), TIDY_FILES)
+    without = configure(tmp_path / "without", _tidy_body(), TIDY_FILES, args=["-DCMAKE_EXPORT_COMPILE_COMMANDS=OFF"])
+
+    assert ninja.returncode == 0, ninja.output
+    assert "tidy" in ninja.reports
+    assert without.returncode == 0, without.output
+    assert "tidy" not in without.reports
+
+
+@pytest.mark.skipif(not CLANG_TIDY.is_file(), reason="the clang-tidy of the dev venv")
+def test_tidy_judges_each_finding_by_the_level_of_the_target_owning_its_file(tmp_path: Path) -> None:
+    result = configure(tmp_path, _tidy_body(), TIDY_FILES, args=[f"-DCSCMAKE_CLANG_TIDY={CLANG_TIDY}"])
+    assert result.returncode == 0, result.output
+
+    build = _build(tmp_path, "tidy")
+
+    assert build.returncode != 0
+    findings = (tmp_path / "build" / "tidy" / "findings.txt").read_text(encoding="utf-8").splitlines()
+    found = sorted(line.split(": ", 1)[1] for line in findings)
+    assert found == [
+        "error: Dereference of null pointer (loaded from variable 'p') [clang-analyzer-core.NullDereference] "
+        "(mylibTests: basic)",
+        "error: use nullptr [modernize-use-nullptr] (mylib: strict)",
+        "warning: use nullptr [modernize-use-nullptr] (mylibTests: basic)",
+    ]
+    # the header, seen from both files of the build, once; the target at level none not analysed
+    assert sum("Lib.hpp:3:32" in line for line in findings) == 1
+    assert not any("Vendored.cpp" in line for line in findings)
+    assert "[tidy] Debug: 2 errors, 1 warnings" in _text(build.stdout + build.stderr)
+
+
+@pytest.mark.skipif(not CLANG_TIDY.is_file(), reason="the clang-tidy of the dev venv")
+def test_tidy_passes_with_warnings_only(tmp_path: Path) -> None:
+    files = dict(TIDY_FILES)
+    files["mylib/Lib.hpp"] = files["mylib/Lib.hpp"].replace("return 0;", "return nullptr;")
+    files["mylib/tests/TestLib.cpp"] = files["mylib/tests/TestLib.cpp"].replace("return *p;", "return 2;")
+    result = configure(tmp_path, _tidy_body(), files, args=[f"-DCSCMAKE_CLANG_TIDY={CLANG_TIDY}"])
+    assert result.returncode == 0, result.output
+
+    build = _build(tmp_path, "tidy")
+
+    assert build.returncode == 0, build.stdout + build.stderr
+    assert "[tidy] Debug: 0 errors, 1 warnings" in _text(build.stdout + build.stderr)
+
+
+def test_tidy_fails_without_clang_tidy(tmp_path: Path) -> None:
+    result = configure(tmp_path, _tidy_body(), TIDY_FILES, args=["-DCSCMAKE_CLANG_TIDY=/nonexistent/clang-tidy"])
+    assert result.returncode == 0, result.output
+
+    build = _build(tmp_path, "tidy")
+
+    assert build.returncode != 0
+    assert "clang-tidy not found" in _text(build.stdout + build.stderr)

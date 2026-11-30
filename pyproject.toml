@@ -43,6 +43,8 @@ dev = [
     # project: below
     # the CMake hooks of cscosine (gersemi with the cs_* signatures, cscmake-lint), as the smoke tests use them
     "cscmake[smoke]",
+    # clang-tidy of the tidy target's tests (the version of the cs-project-template pin; the rules measured on it)
+    "clang-tidy==20.1.0",
     # documentation (Sphinx, CMake domain, Markdown pages)
     "sphinx>=8.1",
     "sphinxcontrib-moderncmakedomain>=3.29",
