@@ -130,9 +130,11 @@ function(_cs_get_build_targets dir out)
   set(${out} "${result}" PARENT_SCOPE)
 endfunction()
 
-# Return in out path as a regular expression matching it literally.
+# Return in out path (CMake's, with /) as a regular expression of llvm-cov matching it, each / matching / or \ (Clang
+# on Windows writes the file names of the coverage with \).
 function(_cs_regex_escape path out)
   string(REGEX REPLACE "([][.*+?^$(){}|\\\\])" "\\\\\\1" escaped "${path}")
+  string(REPLACE "/" "[/\\]" escaped "${escaped}")
   set(${out} "${escaped}" PARENT_SCOPE)
 endfunction()
 

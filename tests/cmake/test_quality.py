@@ -28,6 +28,14 @@ FILES = {
 }
 
 
+def _is_gnu(compiler: str) -> bool:
+    """compiler is on PATH and is GCC (on macOS, g++ is Apple Clang)."""
+    if shutil.which(compiler) is None:
+        return False
+    version = subprocess.run([compiler, "--version"], capture_output=True, text=True, check=False).stdout
+    return "Free Software Foundation" in version
+
+
 def _body(configs: str, minimum: str = "") -> str:
     return (
         "enable_language(CXX)\n"
@@ -73,7 +81,7 @@ def test_coverage_is_built_in_the_coverage_configuration_only(tmp_path: Path) ->
     assert "build it in the Coverage configuration" in _text(build.stdout + build.stderr)
 
 
-@pytest.mark.requires("g++")
+@pytest.mark.skipif(not _is_gnu("g++"), reason="g++ is GCC")
 def test_coverage_needs_clang(tmp_path: Path) -> None:
     result = configure(
         tmp_path, _body("Debug Coverage"), FILES, args=["-DCMAKE_BUILD_TYPE=Coverage", "-DCMAKE_CXX_COMPILER=g++"]
@@ -271,8 +279,8 @@ def test_tidy_fails_without_clang_tidy(tmp_path: Path) -> None:
     ids=["clang-all", "gcc-no-coverage", "none"],
 )
 def test_the_checks_of_the_build(tmp_path: Path, configs: str, compiler: str, checks: dict[str, str]) -> None:
-    if shutil.which(compiler) is None:
-        pytest.skip(f"{compiler} not on PATH")
+    if shutil.which(compiler) is None or (compiler == "g++" and not _is_gnu(compiler)):
+        pytest.skip(f"{compiler} not on PATH, or not GCC")
     # Ninja Multi-Config: the configuration of tidy is Paranoid when the build has it
     result = configure(
         tmp_path,
