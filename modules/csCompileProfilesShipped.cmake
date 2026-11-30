@@ -18,7 +18,8 @@
 #   ``strict`` every warning (``-Werror`` / ``/WX``) but those depending on the optimizer (GCC ``-Warray-bounds``,
 #   ``-Wstringop-overflow``, ``-Wmaybe-uninitialized``). The warnings left at a level show what the next one asks.
 #   clang-cl: the warnings, and ``/WX`` in ``strict``.
-#   Clang, AppleClang (also clang-cl): the C++98 compatibility warnings off; clang-cl: the C++20 extensions
+#   Clang, AppleClang (also clang-cl): ``-Wdocumentation`` (Doxygen comments that do not match the code: an error in
+#   ``strict``); the C++98 compatibility warnings off; clang-cl: the C++20 extensions
 #   warnings off.
 #
 # ``cscmake_sanitize_undefined``, ``cscmake_sanitize_address``
@@ -162,6 +163,12 @@ function(_cs_add_cscmake_warnings profile)
     COMPILERS Clang AppleClang
     FRONTENDS GNU LANGUAGES C CXX
     COMPILE_OPTIONS -Wcomma -Wunreachable-code -Wextra-semi-stmt
+  )
+  # Clang (also clang-cl): Doxygen comments that do not match the code (a @param naming no parameter, ...)
+  cs_add_compile_profile_rule(
+    PROFILE ${profile}
+    COMPILERS Clang AppleClang LANGUAGES C CXX
+    COMPILE_OPTIONS -Wdocumentation
   )
   # Clang: C++98 compatibility warnings, noise in a project at C++11 or later (on with -Weverything, and with -Wall on
   # clang-cl, where it means -Weverything)

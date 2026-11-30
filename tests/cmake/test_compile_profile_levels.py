@@ -74,3 +74,23 @@ def test_a_target_with_two_levels_gets_the_stricter(tmp_path: Path) -> None:
     use = "cs_target_use_compile_profiles(e3 cscmake_checks_strict)\n"
 
     assert _failing_sources(tmp_path, "cscmake_checks_standard", use) == {"e1", "e2", "e3"}
+
+
+@pytest.mark.requires("clang++")
+@pytest.mark.parametrize(("level", "fails"), [("cscmake_checks_standard", False), ("cscmake_checks_strict", True)])
+def test_clang_checks_the_documentation_comments(tmp_path: Path, level: str, fails: bool) -> None:
+    """A Doxygen comment naming no parameter: a warning of every level (Clang), an error in strict only."""
+    body = (
+        "enable_language(CXX)\n"
+        "cs_initialize_project(NAMESPACE cstest CXX_STANDARD 17 DEFAULT_CONFIG Debug\n"
+        f"  DEFAULT_COMPILE_PROFILES {level})\n"
+        "cs_add_library(doc OBJECT doc.cpp)\n"
+    )
+    source = "/// @brief Half.\n/// @param y the value\nint half(int x);\nint half(int x) { return x / 2; }\n"
+    result = configure(tmp_path, body, {"doc.cpp": source}, args=["-DCMAKE_CXX_COMPILER=clang++"])
+    assert result.returncode == 0, result.output
+
+    build = subprocess.run(["cmake", "--build", str(tmp_path / "build")], capture_output=True, text=True)
+
+    assert "-Wdocumentation" in build.stdout
+    assert (build.returncode != 0) == fails, build.stdout

@@ -146,6 +146,20 @@ def test_hardening_levels(tmp_path: Path, profile: str, mode: str) -> None:
     )
 
 
+def test_warnings_check_the_documentation_comments_on_clang(tmp_path: Path) -> None:
+    result = configure(
+        tmp_path,
+        _body("", "cs_target_use_compile_profiles(lib cscmake_checks_basic)\n", " DEFAULT_COMPILE_PROFILES NONE"),
+        FILES,
+    )
+
+    assert result.returncode == 0, result.output
+    assert (
+        "$<$<AND:$<CXX_COMPILER_ID:Clang,AppleClang>,$<COMPILE_LANGUAGE:C,CXX>>:-Wdocumentation>"
+        in result.reports["COMPILE_OPTIONS"]
+    )
+
+
 def test_warnings_turn_off_the_compatibility_warnings_on_clang(tmp_path: Path) -> None:
     result = configure(
         tmp_path,

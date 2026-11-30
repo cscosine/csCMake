@@ -7,6 +7,11 @@ package, the documentation): GitHub Releases of this repository. How a release i
 
 ## v1.3.0 (unreleased)
 
+- **Changed, can break a `strict` project: `-Wdocumentation` in every level, with Clang** (AppleClang, clang-cl too):
+  a Doxygen comment that does not match the code (a `@param` naming no parameter, `@param x, y` for two parameters,
+  ...) is a warning, an error in `cscmake_checks_strict`. GCC has no such check. What to change in a project: fix the
+  comments it reports (one name per `@param` / `@tparam`).
+
 - **Removed, breaking: clang-tidy at compile time.** The `CLANG_TIDY` keyword of `cs_add_compile_profile_rule`, the
   profile `cscmake_clang_tidy` and the cache variable `CSCMAKE_CLANG_TIDY_EXE` are gone: clang-tidy at every compile
   made each build several times slower. A minor version, not a major: no cscosine project used it. What to change in

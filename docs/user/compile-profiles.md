@@ -117,6 +117,7 @@ variables are not among them: code commented out while trying something still bu
 | unused names | `-Wunused` | (`/W4`) |
 | stray `;`, redundant or missing declarations | `-Wextra-semi -Wredundant-decls -Wmissing-declarations`; Clang `-Wextra-semi-stmt` | |
 | other | `-Winit-self`; GCC `-Wmisleading-indentation -Wstrict-null-sentinel`; Clang `-Wunreachable-code` | |
+| Doxygen comments that do not match the code (a `@param` naming no parameter, one `@param` for two names, ...) | Clang, AppleClang, clang-cl: `-Wdocumentation` (GCC has no such check) | |
 | C++98 compatibility (off) | Clang, AppleClang, clang-cl: `-Wno-c++98-compat -Wno-c++98-compat-pedantic` | |
 | C++20 extensions (off) | | clang-cl: `-Wno-c++20-extensions` |
 
