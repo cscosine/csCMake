@@ -23,6 +23,7 @@ from tests.smoke.run_smoke import (
     find_variant,
     line_ending,
     prepare_workspace,
+    quality_workflow_presets,
     relocate_install,
     relocated_prefixes,
     run_smoke,
@@ -39,6 +40,20 @@ def test_workflow_presets_exist_in_generated_presets() -> None:
     for ctx in get_supported_context_os_architecture_list():
         assert set(workflow_presets(ctx)) <= defined
         assert set(workflow_presets(ctx, debug_release=True)) <= defined
+
+
+def test_quality_workflow_presets_exist_on_linux_clang_only() -> None:
+    presets_dir = Path(__file__).resolve().parents[2] / "presets" / "csv1"
+    defined = set(re.findall(r'"name": "(workflow-[^"]+)"', "".join(p.read_text() for p in presets_dir.glob("*.json"))))
+    clang = MULTI.replace("-gcc-", "-clang-")
+    assert quality_workflow_presets(find_variant(clang)) == [
+        f"workflow-{clang}-tidy",
+        f"workflow-{clang}-coverage",
+        f"workflow-{clang}-sanitize",
+    ]
+    assert quality_workflow_presets(find_variant(MULTI)) == []
+    for ctx in get_supported_context_os_architecture_list():
+        assert set(quality_workflow_presets(ctx)) <= defined
 
 
 def test_multi_config_runs_one_workflow_single_config_one_per_config() -> None:

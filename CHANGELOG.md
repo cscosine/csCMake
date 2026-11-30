@@ -7,27 +7,6 @@ package, the documentation): GitHub Releases of this repository. How a release i
 
 ## v1.3.0 (unreleased)
 
-- **New: presets and a file for the quality checks.** The Linux Clang variants have the workflow presets
-  `workflow-<variant>-tidy`, `-coverage`, `-sanitize` (with their build presets and `test-<variant>-sanitize`), in a
-  new `<variant>-quality.json` included by `cs-presets-all.json`; `variants.json` lists them per variant
-  (`quality_checks`). At configure csCMake writes `<build>/cscmake-checks.json`, the checks the build runs (`tidy`,
-  `coverage`, `sanitize`) with their configuration, for the CI quality job
-  ([Quality targets](docs/user/quality.md#in-ci)).
-
-- **New: the target `tidy`**, in every build with a compile database (Ninja, Makefiles): clang-tidy with the project's
-  `.clang-tidy` on the C / C++ sources of the csCMake targets, in Paranoid (else Debug), one command per file (parallel,
-  rerun only for what changed). Each finding is an error or a warning by the level of checks of the target owning its
-  file (`basic`: the bugs, T1; `standard`: also T2; `strict`: every check; `none`: not analysed); a header takes the
-  level of its library. Fails on an error. clang-tidy 17 or newer, from the project's `.venv` first
-  ([Quality targets](docs/user/quality.md#tidy)).
-
-- **New: the target `coverage`**, in a build with the `Coverage` configuration, built in it (Clang, AppleClang): the
-  tests run instrumented, `llvm-cov` writes the report in `<build>/coverage` (HTML, lcov, a summary of line and branch
-  coverage), and the target fails when a test fails or when the coverage is below the minimum of the project,
-  `COVERAGE_MINIMUM_LINES` / `COVERAGE_MINIMUM_BRANCHES` of `cs_initialize_project` (percent, default 0: the report
-  only). The report has the project's files, without the tests, the build folder and the dependencies
-  ([Quality targets](docs/user/quality.md#coverage)).
-
 - **New, breaking for the projects defining `Paranoid`: the configurations `Paranoid`, `Coverage` and `Sanitize` are
   defined by csCMake**, the same in every project, listed in `DEFAULT_CONFIG` in any combination
   ([Build configurations](docs/user/build-configurations.md#the-configurations-of-cscmake)). All three are copies of
@@ -54,6 +33,27 @@ package, the documentation): GitHub Releases of this repository. How a release i
   profile `cscmake_clang_tidy` and the cache variable `CSCMAKE_CLANG_TIDY_EXE` are gone: clang-tidy at every compile
   made each build several times slower. A minor version, not a major: no cscosine project used it. What to change in
   a project: drop the rules naming `cscmake_clang_tidy` or `CLANG_TIDY`.
+
+- **New: the target `tidy`**, in every build with a compile database (Ninja, Makefiles): clang-tidy with the project's
+  `.clang-tidy` on the C / C++ sources of the csCMake targets, in Paranoid (else Debug), one command per file (parallel,
+  rerun only for what changed). Each finding is an error or a warning by the level of checks of the target owning its
+  file (`basic`: the bugs, T1; `standard`: also T2; `strict`: every check; `none`: not analysed); a header takes the
+  level of its library. Fails on an error. clang-tidy 17 or newer, from the project's `.venv` first
+  ([Quality targets](docs/user/quality.md#tidy)).
+
+- **New: the target `coverage`**, in a build with the `Coverage` configuration, built in it (Clang, AppleClang): the
+  tests run instrumented, `llvm-cov` writes the report in `<build>/coverage` (HTML, lcov, a summary of line and branch
+  coverage), and the target fails when a test fails or when the coverage is below the minimum of the project,
+  `COVERAGE_MINIMUM_LINES` / `COVERAGE_MINIMUM_BRANCHES` of `cs_initialize_project` (percent, default 0: the report
+  only). The report has the project's files, without the tests, the build folder and the dependencies
+  ([Quality targets](docs/user/quality.md#coverage)).
+
+- **New: presets and a file for the quality checks.** The Linux Clang variants have the workflow presets
+  `workflow-<variant>-tidy`, `-coverage`, `-sanitize` (with their build presets and `test-<variant>-sanitize`), in a
+  new `<variant>-quality.json` included by `cs-presets-all.json`; `variants.json` lists them per variant
+  (`quality_checks`). At configure csCMake writes `<build>/cscmake-checks.json`, the checks the build runs (`tidy`,
+  `coverage`, `sanitize`) with their configuration, for the CI quality job
+  ([Quality targets](docs/user/quality.md#in-ci)).
 
 - **New: a custom configuration based on a custom one.** `CUSTOM_CONFIG <name> BASED_ON` takes any configuration
   defined before it, e.g. `CUSTOM_CONFIG Coverage BASED_ON "Paranoid,Debug,Release," POSTFIX "dc"`. It gets everything

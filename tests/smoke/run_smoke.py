@@ -23,6 +23,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import re
 import shutil
@@ -42,6 +43,7 @@ from cscmake.presets.registry import (
     Generator,
     GeneratorType,
     create_context_os_architecture_compiler_generator_string,
+    get_quality_checks,
     get_supported_build_configs_for_generator_type,
     get_supported_context_os_architecture_list,
 )
@@ -82,6 +84,8 @@ class Project:
     # package to check
     plain: bool = False
     debug_release: bool = False  # its configurations are Debug and Release only (always for a plain project)
+    # its quality checks run (the workflow presets tidy, coverage, sanitize) on the variants that have them
+    quality: bool = False
 
     @property
     def configs(self) -> tuple[Config, ...]:
@@ -93,7 +97,8 @@ class Project:
 PROJECTS = (
     # the example of the getting started page (docs/user/getting-started.md) and of README.md
     Project("myApp", apps=(App("myApp", ("Hello from myApp",)),), debug_release=True),
-    Project("csSmokeBase"),
+    # Coverage and Sanitize too: the quality workflows (Linux, Clang)
+    Project("csSmokeBase", quality=True),
     Project("csSmokeMidA", find_dependencies=("csSmokeBase",)),
     Project("csSmokeMidB", find_dependencies=("csSmokeBase",)),
     # csSmokeMidB is found PRIVATE: not propagated to the Config
@@ -498,6 +503,8 @@ def run_smoke(variant: str, workspace: Path, lint: bool = True) -> None:
         for workflow in workflow_presets(ctx, project.plain or project.debug_release):
             with group(f"{project.name}: cmake --workflow {workflow}"):
                 run(["cmake", "--workflow", workflow], cwd=workspace / project.name, env=cmake_environment(workspace))
+        if project.quality:
+            check_quality(ctx, workspace, project)
         if project.plain:
             continue
         with group(f"{project.name}: find_dependency in the installed {project.name}Config.cmake"):
@@ -599,6 +606,30 @@ def check_deployments(workspace: Path, variant: str) -> None:
         installed = workspace / RELOCATED_INSTALL / variant / deployment.project
         if found := [path for pattern in deployment.not_installed for path in installed.rglob(pattern)]:
             raise SmokeError(f"{installed}: deployed, not installed: {found}")
+
+
+def quality_workflow_presets(ctx: ContextOsArchitectureCompilerGenerator) -> list[str]:
+    """Return the workflow presets of the quality checks of ``ctx`` (none for most variants)."""
+    variant = create_context_os_architecture_compiler_generator_string(ctx)
+    return [f"workflow-{variant}-{check}" for check in get_quality_checks(ctx)]
+
+
+def check_quality(ctx: ContextOsArchitectureCompilerGenerator, workspace: Path, project: Project) -> None:
+    """Run the quality workflows of the variant on project (tidy, coverage with its minimum, the tests in Sanitize);
+    each build folder of it lists those checks in its cscmake-checks.json."""
+    for workflow in quality_workflow_presets(ctx):
+        with group(f"{project.name}: cmake --workflow {workflow}"):
+            run(["cmake", "--workflow", workflow], cwd=workspace / project.name, env=cmake_environment(workspace))
+    if not get_quality_checks(ctx):
+        return
+    variant = create_context_os_architecture_compiler_generator_string(ctx)
+    files = sorted((workspace / "build" / variant / project.name).rglob("cscmake-checks.json"))
+    if not files:
+        raise SmokeError(f"{project.name}: no cscmake-checks.json in its build folders")
+    for path in files:
+        checks = json.loads(path.read_text(encoding="utf-8"))["checks"]
+        if sorted(checks) != sorted(get_quality_checks(ctx)):
+            raise SmokeError(f"{path}: checks {sorted(checks)}, expected {get_quality_checks(ctx)}")
 
 
 def check_relocation(ctx: ContextOsArchitectureCompilerGenerator, variant: str, workspace: Path) -> None:

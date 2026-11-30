@@ -20,7 +20,7 @@ cs_add_compile_profile_rule(PROFILE csSmokeBase_checks CONFIGS Release RelWithDe
 cs_initialize_project(
   NAMESPACE csSmokeBase
   CXX_STANDARD 17
-  DEFAULT_CONFIG Debug Release Paranoid
+  DEFAULT_CONFIG Debug Release Paranoid Coverage Sanitize
   DEFAULT_CONFIG_MAPPED RelWithDebInfo
   MAPPED_TO "RelWithDebInfo,Release,"
   DEFAULT_COMPILE_PROFILES cscmake_checks_basic csSmokeBase_checks

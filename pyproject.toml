@@ -29,7 +29,12 @@ cscmake-release = "cscmake.devtools.release:main"
 [project.optional-dependencies]
 # the smoke tests (tests/smoke/run_smoke.py): cscmake-lint of the installed package configs; the same pin as the hooks
 # `rev:` in .pre-commit-config.yaml
-smoke = ["cs-pre-commit-hooks @ git+https://github.com/cscosine/cs-pre-commit-hooks@v1.0.0"]
+# clang-tidy of the target tidy (its tests, the quality workflows of csSmokeBase): the version the cs-project-template
+# pins, the rules measured on it
+smoke = [
+    "cs-pre-commit-hooks @ git+https://github.com/cscosine/cs-pre-commit-hooks@v1.0.0",
+    "clang-tidy==20.1.0",
+]
 dev = [
     # template: the tools of .pre-commit-config.yaml and the tests
     "pytest>=9",
@@ -43,8 +48,6 @@ dev = [
     # project: below
     # the CMake hooks of cscosine (gersemi with the cs_* signatures, cscmake-lint), as the smoke tests use them
     "cscmake[smoke]",
-    # clang-tidy of the tidy target's tests (the version of the cs-project-template pin; the rules measured on it)
-    "clang-tidy==20.1.0",
     # documentation (Sphinx, CMake domain, Markdown pages)
     "sphinx>=8.1",
     "sphinxcontrib-moderncmakedomain>=3.29",

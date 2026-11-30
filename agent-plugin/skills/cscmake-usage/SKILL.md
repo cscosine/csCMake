@@ -1,6 +1,6 @@
 ---
 name: cscmake-usage
-description: Using csCMake in a C++ project (a CMakeLists.txt with include(csCMake), cs_initialize_project, cs_add_library, cs_target_sources, cs_find_package, cs_install_target, cs_deployment, CMakePresets.json including csCMake/presets/csv1, csCMakeProjectSetup.json). Use when writing or changing such CMake files, adding a target, a dependency, a component, a build configuration, a compile profile (warnings, sanitizers, hardening) or a deployment, choosing a preset or layout, or when a configure, find_package, install or deployment fails with a [cs_*] / [csCMake] message. Not for developing csCMake itself.
+description: Using csCMake in a C++ project (a CMakeLists.txt with include(csCMake), cs_initialize_project, cs_add_library, cs_target_sources, cs_find_package, cs_install_target, cs_deployment, CMakePresets.json including csCMake/presets/csv1, csCMakeProjectSetup.json). Use when writing or changing such CMake files, adding a target, a dependency, a component, a build configuration, a compile profile (warnings, sanitizers, hardening), a quality check (clang-tidy through the tidy target, test coverage, the Sanitize configuration) or a deployment, choosing a preset or layout, or when a configure, find_package, install, deployment, tidy or coverage fails with a [cs_*] / [csCMake] / [tidy] / [coverage] message. Not for developing csCMake itself.
 ---
 
 # Using csCMake
@@ -100,11 +100,12 @@ cs_initialize_project(
 
 Shipped: the levels of checks `cscmake_checks_none` / `cscmake_checks_basic` / `cscmake_checks_standard` /
 `cscmake_checks_strict` (each with the MSVC basics `/MP`, `/Zc:__cplusplus`), `cscmake_sanitize_undefined`, `cscmake_sanitize_address`, `cscmake_hardening_fast`,
-`cscmake_hardening_debug`. The default of `cs_initialize_project`: `cscmake_checks_basic`.
+`cscmake_hardening_debug`, `cscmake_coverage`; `cscmake_configurations` (the rules of Paranoid / Coverage / Sanitize,
+applied by csCMake). The default of `cs_initialize_project`: `cscmake_checks_basic`.
 
 Levels: every level turns on the same warnings; a level decides which are errors. `basic` (the default, anything):
 bugs and time sinks (missing `return`, member init order, shadowed names, missing `override`, address of a local
-returned, `i = i++`); `standard` (applications, tests): also likely bugs (uninitialized reads, implicit fallthrough,
+returned, `i = i++`; Clang: `-Wdocumentation`, Doxygen comments not matching the code, a warning below `strict`); `standard` (applications, tests): also likely bugs (uninitialized reads, implicit fallthrough,
 non-virtual destructor, `#if` on an undefined macro, ...); `strict` (libraries with a stable API): every warning
 (conversions, old-style casts, unused, ...). Fix a level's errors in the code (`override`, rename the shadowing
 name, `static_cast`), never by lowering the level of a library. Third-party code built with csCMake:
@@ -114,10 +115,13 @@ A project defines its own policy profile from them, by configuration / compiler 
 
 ```cmake
 cs_add_compile_profile_rule(PROFILE myApp_policy PROFILES cscmake_checks_standard)
-cs_add_compile_profile_rule(PROFILE myApp_policy CONFIGS Debug Paranoid PROFILES cscmake_hardening_debug)
-cs_add_compile_profile_rule(PROFILE myApp_policy CONFIGS Paranoid PROFILES cscmake_sanitize_undefined cscmake_sanitize_address)
+cs_add_compile_profile_rule(PROFILE myApp_policy CONFIGS Debug PROFILES cscmake_hardening_debug)
+cs_add_compile_profile_rule(PROFILE myApp_policy CONFIGS Release RelWithDebInfo PROFILES cscmake_hardening_fast)
 cs_initialize_project(... DEFAULT_COMPILE_PROFILES myApp_policy)
 ```
+
+Sanitizers and coverage are configurations, not rules of the project: list `Sanitize` / `Coverage` in `DEFAULT_CONFIG`
+(never a sanitizer in `Paranoid`: it is released, its consumers would need the sanitizer runtime).
 
 Options and definitions stay private to the target; link options of static / object libraries propagate (sanitizer
 runtimes). Conditions: `CONFIGS`, `COMPILERS` (`CMAKE_CXX_COMPILER_ID`), `FRONTENDS` (`GNU` / `MSVC`), `PLATFORMS`,
@@ -146,6 +150,24 @@ Folders, under the workspace: `build/<variant>/<project>/`, `install/<variant>/<
 Deployments are made by the install (Release by default), checked to run on their own; alone:
 `cmake --build --preset <build preset> --target cs_deploy_<name>`. Windows terminal environment: `call cs-env.bat
 [<config>]` in the build folder.
+
+## Quality: tidy, coverage, sanitizers
+
+Targets csCMake adds to the build (`cmake --build <build> --target <name>`):
+
+- `tidy` (every Ninja / Makefiles build): clang-tidy with the project's `.clang-tidy` on the sources of the csCMake
+  targets, in Paranoid (else Debug); per file, in parallel, rerun only for what changed. A finding is an error by the
+  level of the target owning its file (`basic`: T1 bugs; `standard`: also T2, naming included; `strict`: every check;
+  `none`: not analysed); a header takes its library's level. Never write `WarningsAsErrors` in `.clang-tidy`. Report:
+  `<build>/tidy/findings.txt`. clang-tidy 17+ from the project's `.venv` first (`CSCMAKE_CLANG_TIDY`). Fix a finding
+  in the code; `// NOLINT(<check>): <reason>` only for a correct-by-construction case.
+- `coverage` (with `Coverage` in `DEFAULT_CONFIG`, built in it, Clang): runs the tests, writes
+  `<build>/coverage/html/index.html`, fails below `COVERAGE_MINIMUM_LINES` / `COVERAGE_MINIMUM_BRANCHES` of
+  `cs_initialize_project` (percent, default 0). The tests (executables ctest runs) are not in the report.
+- Sanitizers: the tests of the `Sanitize` configuration (ASan + UBSan).
+
+On Linux Clang variants, one command each: `cmake --workflow --preset workflow-<variant>-tidy`, `-coverage`,
+`-sanitize`. `<build>/cscmake-checks.json` lists the checks the build runs (the CI quality job reads it).
 
 ## Pitfalls
 
