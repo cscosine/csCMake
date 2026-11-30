@@ -58,7 +58,7 @@ cstest_report(inner_found "${inner_FOUND}")
 
 
 def test_nested_project_configuration_not_in_the_build(tmp_path: Path) -> None:
-    files = {"inner/CMakeLists.txt": INNER.format(extra=' CUSTOM_CONFIG Paranoid BASED_ON Debug POSTFIX "dp"')}
+    files = {"inner/CMakeLists.txt": INNER.format(extra=" DEFAULT_CONFIG Paranoid")}
     result = configure(tmp_path, OUTER, files)
 
     assert result.returncode != 0

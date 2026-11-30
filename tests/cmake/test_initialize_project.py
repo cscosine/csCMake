@@ -14,9 +14,8 @@ INIT = """
 cs_initialize_project(
   NAMESPACE cstest
   CXX_STANDARD 17
-  DEFAULT_CONFIG Debug Release
-  DEFAULT_CONFIG_MAPPED RelWithDebInfo MAPPED_TO "RelWithDebInfo,Release,"
-  CUSTOM_CONFIG Paranoid BASED_ON "Debug,Release," POSTFIX "dp")
+  DEFAULT_CONFIG Debug Release Paranoid
+  DEFAULT_CONFIG_MAPPED RelWithDebInfo MAPPED_TO "RelWithDebInfo,Release,")
 """
 LIB = """
 cs_add_library(lib INTERFACE)
@@ -45,7 +44,7 @@ def test_a_single_config_build_type_must_be_a_configuration_of_the_project(
 
     assert result.returncode != 0
     assert message in " ".join(result.output.split())
-    assert "(Debug, Release, RelWithDebInfo, Paranoid)" in " ".join(result.output.split())
+    assert "(Debug, Release, Paranoid, RelWithDebInfo)" in " ".join(result.output.split())
 
 
 def test_no_temporary_variable_leaks_into_the_project_scope(tmp_path: Path) -> None:

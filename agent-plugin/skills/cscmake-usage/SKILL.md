@@ -77,14 +77,20 @@ calls `find_dependency` for it; `PRIVATE` = build only (test framework, private 
 ```cmake
 cs_initialize_project(
   NAMESPACE myApp CXX_STANDARD 20
-  DEFAULT_CONFIG Debug Release
+  DEFAULT_CONFIG Debug Release Paranoid Coverage Sanitize                    # CMake's and csCMake's, any combination
   DEFAULT_CONFIG_MAPPED RelWithDebInfo MAPPED_TO "RelWithDebInfo,Release,"   # links a dependency's RelWithDebInfo, else Release
-  CUSTOM_CONFIG Paranoid BASED_ON "Debug,Release," POSTFIX "dp")             # a copy of Debug, own postfix
+  CUSTOM_CONFIG Traced BASED_ON Paranoid POSTFIX "dt")                       # a copy of Paranoid, own postfix and rules
 ```
 
-- Postfixes: Debug `d`, Release none, RelWithDebInfo `rd`, custom: its `POSTFIX`. All configurations install side by
+- csCMake defines `Paranoid` (Debug + every standard library check), `Coverage` (Paranoid + Clang coverage) and
+  `Sanitize` (Paranoid + ASan + UBSan, GCC / Clang on Linux and macOS), the same in every project: list them in
+  `DEFAULT_CONFIG`, never as `CUSTOM_CONFIG` (an error). They link a dependency's Paranoid build, else Debug, else
+  Release. Coverage and Sanitize are never released; a project rule with `CONFIGS Paranoid` applies to them too.
+- Postfixes: Debug `d`, Release none, RelWithDebInfo `rd`, Paranoid `dp`, Coverage `dc`, Sanitize `ds`, custom: its
+  `POSTFIX`. All configurations install side by
   side in one prefix (headers in `include/<CONFIG>/` when there are several).
-- `BASED_ON` must name a `DEFAULT_CONFIG` of the project. Use only presets of configurations the project lists.
+- `BASED_ON` must name a configuration listed before it (of CMake, csCMake or custom); `cs_get_configuration_bases`
+  gives the chain. Use only presets of configurations the project lists.
 - Nested projects: the first project of the build defines the configurations; a nested one may list a subset, defined
   identically.
 - A consumer configuration the package lacks (e.g. `MinSizeRel` in Visual Studio / Xcode):

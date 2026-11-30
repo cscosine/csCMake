@@ -145,6 +145,11 @@ cs_print_project()
 : A nested csCMake project lists a configuration the first project of the build does not have, or defines it
   differently. See [Build configurations](build-configurations.md#several-projects-in-one-build).
 
+`CUSTOM_CONFIG Paranoid: Paranoid is a configuration of CMake or csCMake, list it in DEFAULT_CONFIG instead`
+: csCMake defines Paranoid, Coverage and Sanitize the same way in every project: replace
+  `CUSTOM_CONFIG Paranoid BASED_ON ... POSTFIX "dp"` by `Paranoid` in `DEFAULT_CONFIG`. See
+  [Build configurations](build-configurations.md#the-configurations-of-cscmake).
+
 `DEFAULT_CONFIG_MAPPED <config> MAPPED_TO ...`, `CUSTOM_CONFIG <config> BASED_ON ...`, `CUSTOM_CONFIG <config>: ... expected`
 : The form is `DEFAULT_CONFIG_MAPPED <config> MAPPED_TO "<config>,<fallback>,"` and
   `CUSTOM_CONFIG <name> BASED_ON "<config>,<fallback>," POSTFIX "<postfix>"`.

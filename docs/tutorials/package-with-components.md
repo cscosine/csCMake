@@ -28,11 +28,11 @@ csSmokeBase/                          project folder (cs_initialize_project)
   `csSmokeBase/csSmokeBase/` with its own `project()`. The namespace, `csSmokeBase`, is the package name: it is also the
   name of the project folder, so that `find_package(csSmokeBase)` finds it in the workspace.
 - **Configurations**: Debug and Release, RelWithDebInfo using the RelWithDebInfo builds of the dependencies or else
-  their Release ones, and a custom `Paranoid` configuration based on Debug (postfix `dp`). See
+  their Release ones, and csCMake's `Paranoid` (Debug with every standard library check, postfix `dp`). See
   [Build configurations](../user/build-configurations.md).
 - **Compile profiles**: `csSmokeBase_checks` is defined before `cs_initialize_project` and made a default profile of
-  every target: every standard library check in Debug and Paranoid, the cheap ones in Release and RelWithDebInfo,
-  UndefinedBehaviorSanitizer in Paranoid: one rule per set of conditions. See [Compile profiles](../user/compile-profiles.md).
+  every target: every standard library check in Debug, the cheap ones in Release and RelWithDebInfo: one rule per set
+  of conditions. See [Compile profiles](../user/compile-profiles.md).
 
 ## The package
 

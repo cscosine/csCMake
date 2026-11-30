@@ -18,6 +18,9 @@ include(modules/csDebug)
 set(CSCMAKE_DEBUG_POSTFIX "d" CACHE STRING "csCMake: output name postfix in the Debug configuration")
 set(CSCMAKE_RELEASE_POSTFIX "" CACHE STRING "csCMake: output name postfix in the Release configuration")
 set(CSCMAKE_RELWITHDEBINFO_POSTFIX "rd" CACHE STRING "csCMake: output name postfix in the RelWithDebInfo configuration")
+set(CSCMAKE_PARANOID_POSTFIX "dp" CACHE STRING "csCMake: output name postfix in the Paranoid configuration")
+set(CSCMAKE_COVERAGE_POSTFIX "dc" CACHE STRING "csCMake: output name postfix in the Coverage configuration")
+set(CSCMAKE_SANITIZE_POSTFIX "ds" CACHE STRING "csCMake: output name postfix in the Sanitize configuration")
 
 # note, MSVC supports also MinSizeRel, but it is not supported here
 
@@ -79,7 +82,14 @@ function(_cs_get_per_config_variables configs_list)
   set(${configs_list} ${val} PARENT_SCOPE)
 endfunction()
 
-# Add the default configuration config (Debug, Release or RelWithDebInfo) to the build.
+# The configurations of CMake (Debug, Release, RelWithDebInfo) and those defined by csCMake (Paranoid, Coverage,
+# Sanitize), in out.
+function(_cs_default_configuration_names cmake_out cscmake_out)
+  set(${cmake_out} "Debug;Release;RelWithDebInfo" PARENT_SCOPE)
+  set(${cscmake_out} "Paranoid;Coverage;Sanitize" PARENT_SCOPE)
+endfunction()
+
+# Add the default configuration config (a configuration of CMake, or one defined by csCMake) to the build.
 #
 # Writes:
 #
@@ -88,13 +98,12 @@ function(_cs_add_default_build_configuration config)
   cs_get_build_configurations(configs_list)
   _cs_get_default_build_configurations(configs_list_default)
 
-  set(valid_default_configs "Debug;Release;RelWithDebInfo")
-
-  if(NOT "${config}" IN_LIST valid_default_configs)
+  _cs_default_configuration_names(cmake_configs cscmake_configs)
+  if(NOT "${config}" IN_LIST cmake_configs AND NOT "${config}" IN_LIST cscmake_configs)
     message(
       FATAL_ERROR
-      "[cs_initialize_project] DEFAULT_CONFIG ${config}: not a CMake configuration (Debug, Release, "
-      "RelWithDebInfo); other names are CUSTOM_CONFIG"
+      "[cs_initialize_project] DEFAULT_CONFIG ${config}: not a configuration of CMake (Debug, Release, "
+      "RelWithDebInfo) or of csCMake (Paranoid, Coverage, Sanitize); other names are CUSTOM_CONFIG"
     )
   endif()
 
@@ -108,6 +117,40 @@ function(_cs_add_default_build_configuration config)
 
   set_property(GLOBAL PROPERTY CSCMAKE_BUILD_CONFIGURATIONS ${configs_list})
   set_property(GLOBAL PROPERTY CSCMAKE_DEFAULT_BUILD_CONFIGURATIONS ${configs_list_default})
+
+  if("${config}" IN_LIST cscmake_configs)
+    _cs_define_cscmake_build_configuration(${config})
+  endif()
+endfunction()
+
+# Define config, a configuration of csCMake: a copy of Debug (flags, MSVC runtime), imported targets mapped onto
+# Paranoid, Debug, Release, then the configuration-less location; Paranoid is based on Debug, Coverage and Sanitize on
+# Paranoid (cs_get_configuration_bases), even when the build has no Paranoid: they get the CONFIGS Paranoid rules. Their
+# own compile profile rules: the profile cscmake_configurations (csCompileProfilesShipped).
+#
+# Writes:
+#
+# * global property CSCMAKE_BUILD_CONFIGURATION_<config>_BASE (also of Paranoid)
+# * the copies of _cs_copy_build_configuration
+# * the output folders of the configuration (_cs_set_custom_config_output_directories)
+function(_cs_define_cscmake_build_configuration config)
+  _cs_copy_build_configuration(Debug ${config} "Paranoid;Debug;Release;")
+  set_property(GLOBAL PROPERTY CSCMAKE_BUILD_CONFIGURATION_Paranoid_BASE Debug)
+  if(NOT config STREQUAL "Paranoid")
+    set_property(GLOBAL PROPERTY CSCMAKE_BUILD_CONFIGURATION_${config}_BASE Paranoid)
+  endif()
+  _cs_set_custom_config_output_directories(${config})
+  _cs_report_cscmake_build_configuration(${config})
+endfunction()
+
+# Report (VERBOSE) a configuration of csCMake whose instrumentation this compiler does not get: Coverage without Clang,
+# Sanitize with the MSVC command line.
+function(_cs_report_cscmake_build_configuration config)
+  if(config STREQUAL "Coverage" AND NOT CMAKE_CXX_COMPILER_ID MATCHES "^(Clang|AppleClang)$")
+    message(VERBOSE "configuration Coverage: no coverage instrumentation with ${CMAKE_CXX_COMPILER_ID} (Clang only)")
+  elseif(config STREQUAL "Sanitize" AND CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
+    message(VERBOSE "configuration Sanitize: no sanitizers with the MSVC command line")
+  endif()
 endfunction()
 
 # Add the default configuration config with the configurations of imported targets to use (base_config_and_fallback).
@@ -134,6 +177,14 @@ endfunction()
 function(_cs_add_custom_build_configuration config base_config postfix base_config_and_fallback)
   cs_get_build_configurations(configs_list)
 
+  _cs_default_configuration_names(cmake_configs cscmake_configs)
+  if("${config}" IN_LIST cmake_configs OR "${config}" IN_LIST cscmake_configs)
+    message(
+      FATAL_ERROR
+      "[cs_initialize_project] CUSTOM_CONFIG ${config}: ${config} is a configuration of CMake or csCMake, list it in "
+      "DEFAULT_CONFIG instead (csCMake defines Paranoid, Coverage and Sanitize the same way in every project)"
+    )
+  endif()
   if("${config}" IN_LIST configs_list)
     message(FATAL_ERROR "[cs_initialize_project] CUSTOM_CONFIG ${config}: the configuration is already defined")
   endif()
@@ -192,11 +243,12 @@ endfunction()
 #
 #     cs_get_configuration_bases(<config> <out-var>)
 #
-#   A custom configuration (``CUSTOM_CONFIG ... BASED_ON`` of :command:`cs_initialize_project`) is based on a
-#   configuration defined before it, default or custom: with ``Paranoid`` based on ``Debug`` and ``Coverage`` based on
-#   ``Paranoid``, the bases of ``Coverage`` are ``Paranoid;Debug``. Empty for a default configuration and for a name
-#   that is not a configuration of the build. For the settings a project keeps per configuration (e.g. a default of
-#   its own per configuration): a configuration without its own value takes the one of its nearest base.
+#   The configurations of csCMake are based on Debug (Paranoid) and on Paranoid (Coverage, Sanitize): the bases of
+#   ``Coverage`` are ``Paranoid;Debug``, also in a build without Paranoid. A custom configuration (``CUSTOM_CONFIG ...
+#   BASED_ON`` of :command:`cs_initialize_project`) is based on a configuration defined before it. Empty for a
+#   configuration of CMake (Debug, Release, RelWithDebInfo) and for a name that is not a configuration. For the
+#   settings a project keeps per configuration (e.g. a default of its own per configuration): a configuration without
+#   its own value takes the one of its nearest base.
 #
 #   ``<config>``
 #     A configuration of the build.
@@ -287,6 +339,14 @@ function(_cs_add_mapped_configurations namespace nested)
       )
     endif()
     _cs_split_base_config("${base_config_and_fallback}" base_config fallbacks)
+    _cs_default_configuration_names(cmake_configs cscmake_configs)
+    if(NOT config IN_LIST cmake_configs)
+      message(
+        FATAL_ERROR
+        "[cs_initialize_project] DEFAULT_CONFIG_MAPPED ${config}: a configuration of CMake only (Debug, Release, "
+        "RelWithDebInfo); csCMake maps the imported targets of Paranoid, Coverage and Sanitize itself"
+      )
+    endif()
 
     set(definition "mapped ${fallbacks}")
     if(nested)
@@ -694,6 +754,18 @@ endfunction()
 #
 #   Cache variable: output name postfix in the RelWithDebInfo configuration (default ``rd``).
 #
+# .. variable:: CSCMAKE_PARANOID_POSTFIX
+#
+#   Cache variable: output name postfix in the Paranoid configuration (default ``dp``).
+#
+# .. variable:: CSCMAKE_COVERAGE_POSTFIX
+#
+#   Cache variable: output name postfix in the Coverage configuration (default ``dc``).
+#
+# .. variable:: CSCMAKE_SANITIZE_POSTFIX
+#
+#   Cache variable: output name postfix in the Sanitize configuration (default ``ds``).
+#
 # .. variable:: CSCMAKE_<CONFIG>_POSTFIX
 #
 #   Output name postfix of a custom configuration (``POSTFIX`` of ``CUSTOM_CONFIG``), in the project scope.
@@ -701,7 +773,8 @@ endfunction()
 # .. variable:: CSCMAKE_MSVC_RUNTIME_LIBRARY_<CONFIG>
 #
 #   Cache variable: MSVC runtime library of a configuration (``MultiThreadedDebugDLL`` in Debug, ``MultiThreadedDLL``
-#   in Release and RelWithDebInfo; a custom configuration copies the one of its base configuration).
+#   in Release and RelWithDebInfo; Paranoid, Coverage and Sanitize copy the one of Debug, a custom configuration the one
+#   of its base configuration).
 #
 # .. variable:: CSCMAKE_MSVC_RUNTIME_LIBRARY_GENERATOR_EXPRESSION
 #
@@ -717,7 +790,8 @@ endfunction()
 #
 # .. prop_gbl:: CSCMAKE_DEFAULT_BUILD_CONFIGURATIONS
 #
-#   The default configurations of the build (``DEFAULT_CONFIG`` and ``DEFAULT_CONFIG_MAPPED``).
+#   The default configurations of the build (``DEFAULT_CONFIG``, those of CMake and of csCMake, and
+#   ``DEFAULT_CONFIG_MAPPED``).
 #
 # .. prop_gbl:: CSCMAKE_BUILD_CONFIGURATION_<config>_DEFINITION
 #
@@ -726,8 +800,9 @@ endfunction()
 #
 # .. prop_gbl:: CSCMAKE_BUILD_CONFIGURATION_<config>_BASE
 #
-#   The configuration a custom configuration is based on (the first one of ``BASED_ON``); not set for a default
-#   configuration. The whole chain: :command:`cs_get_configuration_bases`.
+#   The configuration a configuration is based on: the first one of ``BASED_ON`` for a custom configuration; ``Debug``
+#   for Paranoid, ``Paranoid`` for Coverage and Sanitize; not set for the configurations of CMake. The whole chain:
+#   :command:`cs_get_configuration_bases`.
 #
 # .. prop_gbl:: _CSCMAKE_BUILD_CONFIGURATION_<config>_IMPORTED_CONFIGS
 #

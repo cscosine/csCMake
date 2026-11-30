@@ -12,9 +12,9 @@ cs_initialize_project(                   cs_initialize_project(
   NAMESPACE                                NAMESPACE myApp
   myApp                                    CXX_STANDARD 20
   CXX_STANDARD                             DEFAULT_CONFIG Debug Release
-  20                                       CUSTOM_CONFIG Paranoid
+  20                                       CUSTOM_CONFIG Traced
   DEFAULT_CONFIG                           BASED_ON "Debug,Release,"
-  ...                                      POSTFIX "dp"
+  ...                                      POSTFIX "dt"
 )                                        )
 ```
 

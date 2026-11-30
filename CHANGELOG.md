@@ -7,6 +7,23 @@ package, the documentation): GitHub Releases of this repository. How a release i
 
 ## v1.3.0 (unreleased)
 
+- **New, breaking for the projects defining `Paranoid`: the configurations `Paranoid`, `Coverage` and `Sanitize` are
+  defined by csCMake**, the same in every project, listed in `DEFAULT_CONFIG` in any combination
+  ([Build configurations](docs/user/build-configurations.md#the-configurations-of-cscmake)). All three are copies of
+  Debug; `Paranoid` (postfix `dp`) has every standard library check (`cscmake_hardening_debug`); `Coverage` (`dc`) is
+  Paranoid with Clang's source-based coverage (the new profile `cscmake_coverage`); `Sanitize` (`ds`) is Paranoid with
+  AddressSanitizer and UndefinedBehaviorSanitizer (GCC, Clang, AppleClang on Linux and macOS). Coverage and Sanitize
+  are based on Paranoid: a project's `CONFIGS Paranoid` rules apply to them. Their imported targets use a dependency's
+  Paranoid build first, then Debug, then Release: a Paranoid build now links the Paranoid builds of its dependencies
+  (with `BASED_ON "Debug,Release,"` it linked their Debug builds). Their rules come from the new profile
+  `cscmake_configurations`, which every target of csCMake gets when the build has one of them. What to change in a
+  project:
+  - replace `CUSTOM_CONFIG Paranoid BASED_ON "Debug,Release," POSTFIX "dp"` by `Paranoid` in `DEFAULT_CONFIG` (a
+    `CUSTOM_CONFIG` named `Paranoid`, `Coverage` or `Sanitize` fails, so does `DEFAULT_CONFIG_MAPPED` with one);
+  - drop `Paranoid` from the `CONFIGS` of a rule giving `cscmake_hardening_debug` (Paranoid has it);
+  - move a sanitizer rule with `CONFIGS Paranoid` to the `Sanitize` configuration (list it): the released Paranoid
+    packages need no sanitizer runtime.
+
 - **Changed, can break a `strict` project: `-Wdocumentation` in every level, with Clang** (AppleClang, clang-cl too):
   a Doxygen comment that does not match the code (a `@param` naming no parameter, `@param x, y` for two parameters,
   ...) is a warning, an error in `cscmake_checks_strict`. GCC has no such check. What to change in a project: fix the

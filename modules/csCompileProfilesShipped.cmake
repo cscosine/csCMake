@@ -33,6 +33,16 @@
 # ``cscmake_hardening_debug``
 #   Every standard library check, expensive, for test configurations: ``_GLIBCXX_ASSERTIONS``,
 #   ``_LIBCPP_HARDENING_MODE_DEBUG``.
+#
+# ``cscmake_coverage``
+#   Clang source-based coverage (``-fprofile-instr-generate -fcoverage-mapping``, compile and link): Clang and
+#   AppleClang with the GNU command line; nothing with other compilers.
+#
+# ``cscmake_configurations``
+#   The rules of the configurations defined by csCMake, given to every target of csCMake (before its default profiles)
+#   when the build has one of them: Paranoid ``cscmake_hardening_debug`` (Coverage and Sanitize too: they are based on
+#   Paranoid), Coverage ``cscmake_coverage``, Sanitize ``cscmake_sanitize_address`` and ``cscmake_sanitize_undefined``
+#   (GNU command line: GCC, Clang, AppleClang on Linux and macOS).
 
 include_guard(GLOBAL)
 include(modules/csCompileProfiles)
@@ -62,6 +72,15 @@ function(_cs_add_cscmake_compile_profiles)
     COMPILE_OPTIONS /fsanitize=address
   )
 
+  # Clang source-based coverage
+  cs_add_compile_profile_rule(
+    PROFILE cscmake_coverage
+    COMPILERS Clang AppleClang
+    FRONTENDS GNU LANGUAGES C CXX
+    COMPILE_OPTIONS -fprofile-instr-generate -fcoverage-mapping
+    LINK_OPTIONS -fprofile-instr-generate
+  )
+
   # checks of the standard library, libstdc++ and libc++ (each one ignores the other definition): the cheap ones (usable
   # in release builds) and all of them (libc++ debug mode, expensive: for test configurations); MSVC STL: the Debug
   # runtime has them. Xcode defines _LIBCPP_HARDENING_MODE too (its setting CLANG_CXX_STANDARD_LIBRARY_HARDENING),
@@ -81,6 +100,17 @@ function(_cs_add_cscmake_compile_profiles)
     FRONTENDS GNU
     COMPILE_OPTIONS ${hardening_options}
     COMPILE_DEFINITIONS _GLIBCXX_ASSERTIONS _LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_DEBUG
+  )
+
+  # the configurations of csCMake (Coverage and Sanitize are based on Paranoid: they get its rules too); one purpose
+  # each, never coverage and sanitizers together
+  cs_add_compile_profile_rule(PROFILE cscmake_configurations CONFIGS Paranoid PROFILES cscmake_hardening_debug)
+  cs_add_compile_profile_rule(PROFILE cscmake_configurations CONFIGS Coverage PROFILES cscmake_coverage)
+  cs_add_compile_profile_rule(
+    PROFILE cscmake_configurations
+    CONFIGS Sanitize
+    FRONTENDS GNU
+    PROFILES cscmake_sanitize_address cscmake_sanitize_undefined
   )
 endfunction()
 

@@ -90,30 +90,28 @@ on, their `find_dependency` calls, `myApp_<component>_FOUND`. For every library 
 cs_initialize_project(
   NAMESPACE myApp
   CXX_STANDARD 20
-  DEFAULT_CONFIG Debug Release
-  CUSTOM_CONFIG Paranoid BASED_ON "Debug,Release," POSTFIX "dp"
-  DEFAULT_COMPILE_PROFILES cscmake_checks_basic myApp_checks)
-
-# every standard library check and UndefinedBehaviorSanitizer in Paranoid
-cs_add_compile_profile_rule(PROFILE myApp_checks CONFIGS Paranoid
-                            PROFILES cscmake_hardening_debug cscmake_sanitize_undefined)
+  DEFAULT_CONFIG Debug Release Paranoid Sanitize)
 ~~~
 
 `libcored.a`, `libcore.a` and `libcoredp.a` install in the same prefix, each with its headers; Paranoid copies the
-flags of Debug, links the Debug build of the dependencies (else their Release build), and gets its checks on every
+flags of Debug, links the Paranoid build of the dependencies (else their Debug, else their Release build) and gets
+every standard library check; Sanitize is Paranoid under AddressSanitizer and UndefinedBehaviorSanitizer, on every
 compiler that supports them.
 ```
 
 ```{tab-item} Plain CMake
 ~~~cmake
-set(CMAKE_CONFIGURATION_TYPES Debug Release Paranoid)
-foreach(var CMAKE_CXX_FLAGS CMAKE_EXE_LINKER_FLAGS CMAKE_SHARED_LINKER_FLAGS CMAKE_STATIC_LINKER_FLAGS ...)
-  set(${var}_PARANOID "${${var}_DEBUG}" CACHE STRING "")
+set(CMAKE_CONFIGURATION_TYPES Debug Release Paranoid Sanitize)
+foreach(config PARANOID SANITIZE)
+  foreach(var CMAKE_CXX_FLAGS CMAKE_EXE_LINKER_FLAGS CMAKE_SHARED_LINKER_FLAGS CMAKE_STATIC_LINKER_FLAGS ...)
+    set(${var}_${config} "${${var}_DEBUG}" CACHE STRING "")
+  endforeach()
+  set(CMAKE_MAP_IMPORTED_CONFIG_${config} Paranoid Debug Release)
 endforeach()
-set(CMAKE_MAP_IMPORTED_CONFIG_PARANOID Debug Release)
 set(CMAKE_PARANOID_POSTFIX dp)
-add_compile_options("$<$<AND:$<CONFIG:Paranoid>,$<CXX_COMPILER_ID:GNU,Clang,AppleClang>>:-fsanitize=undefined>"
-                    "$<$<AND:$<CONFIG:Paranoid>,$<CXX_COMPILER_ID:GNU>>:-D_GLIBCXX_DEBUG>" ...)
+set(CMAKE_SANITIZE_POSTFIX ds)
+add_compile_definitions("$<$<CONFIG:Paranoid,Sanitize>:_GLIBCXX_ASSERTIONS;_LIBCPP_HARDENING_MODE=...>")
+add_compile_options("$<$<AND:$<CONFIG:Sanitize>,$<CXX_COMPILER_ID:GNU,Clang,AppleClang>>:-fsanitize=address,undefined>" ...)
 add_link_options(...)
 ~~~
 

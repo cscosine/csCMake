@@ -46,10 +46,13 @@ include(modules/csMacosDeploymentTarget)
 #     CMAKE_CXX_STANDARD of the project.
 #
 #   ``DEFAULT_CONFIG``
-#     Configurations among Debug, Release, RelWithDebInfo.
+#     Configurations among those of CMake, Debug, Release, RelWithDebInfo, and those defined by csCMake, the same in
+#     every project: Paranoid (Debug with every standard library check, postfix ``dp``), Coverage (Paranoid with Clang's
+#     coverage instrumentation, ``dc``) and Sanitize (Paranoid with AddressSanitizer and UndefinedBehaviorSanitizer,
+#     ``ds``). Their imported targets use Paranoid, then Debug, then Release.
 #
 #   ``DEFAULT_CONFIG_MAPPED``
-#     One of them, with the configurations of imported targets to use (CMAKE_MAP_IMPORTED_CONFIG_<CONFIG>).
+#     A configuration of CMake, with the configurations of imported targets to use (CMAKE_MAP_IMPORTED_CONFIG_<CONFIG>).
 #
 #   ``CUSTOM_CONFIG``
 #     A copy of a configuration defined before it, default or custom (BASED_ON, then the fallbacks of the imported

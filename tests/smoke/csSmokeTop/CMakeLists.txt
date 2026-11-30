@@ -15,12 +15,9 @@ include(csCMake)
 cs_initialize_project(
   NAMESPACE csSmokeTop
   CXX_STANDARD 17
-  DEFAULT_CONFIG Debug Release
+  DEFAULT_CONFIG Debug Release Paranoid
   DEFAULT_CONFIG_MAPPED RelWithDebInfo
   MAPPED_TO "RelWithDebInfo,Release,"
-  CUSTOM_CONFIG Paranoid
-  BASED_ON "Debug,Release,"
-  POSTFIX "dp"
 )
 
 add_subdirectory(csSmokeTop)

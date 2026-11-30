@@ -9,8 +9,8 @@ A profile is made of rules, added with `cs_add_compile_profile_rule`; the first 
 
 ```cmake
 cs_add_compile_profile_rule(
-  PROFILE myApp_paranoid
-  CONFIGS Paranoid                  # build configurations
+  PROFILE myApp_checks
+  CONFIGS Debug                     # build configurations
   COMPILERS GNU Clang               # CMAKE_CXX_COMPILER_ID
   FRONTENDS GNU                     # command-line style: GNU, or MSVC (cl, clang-cl)
   PLATFORMS Linux                   # CMAKE_SYSTEM_NAME
@@ -33,13 +33,15 @@ one target different options per language: they apply the C++ ones to every file
 
 When the project is finalized, csCMake applies to each target:
 
-1. the default profiles of the project: `DEFAULT_COMPILE_PROFILES` of `cs_initialize_project` (`cscmake_checks_basic`
+1. `cscmake_configurations`, the rules of csCMake's `Paranoid`, `Coverage` and `Sanitize`, when the build has one of
+   them (also with `NONE`: they define the configuration);
+2. the default profiles of the project: `DEFAULT_COMPILE_PROFILES` of `cs_initialize_project` (`cscmake_checks_basic`
    when not given, `NONE` for none);
-2. the profiles given to `cs_target_use_compile_profiles`:
+3. the profiles given to `cs_target_use_compile_profiles`:
 
 ```cmake
 cs_initialize_project(... DEFAULT_COMPILE_PROFILES cscmake_checks_strict)
-cs_target_use_compile_profiles(core myApp_paranoid)
+cs_target_use_compile_profiles(core myApp_checks)
 ```
 
 The default profiles are the directory variable `CSCMAKE_DEFAULT_COMPILE_PROFILES`: a sub-folder (tests,
@@ -62,6 +64,8 @@ samples) can set its own before creating its targets.
 | `cscmake_sanitize_address` | AddressSanitizer (GCC, Clang, AppleClang on Linux and macOS; MSVC `/fsanitize=address`) |
 | `cscmake_hardening_fast` | cheap standard library checks, usable in release builds |
 | `cscmake_hardening_debug` | every standard library check, expensive, for test configurations |
+| `cscmake_coverage` | Clang source-based coverage (`-fprofile-instr-generate -fcoverage-mapping`; Clang, AppleClang) |
+| `cscmake_configurations` | the rules of the configurations of csCMake: Paranoid every standard library check, Coverage `cscmake_coverage`, Sanitize the two sanitizers (Coverage and Sanitize also get Paranoid's); every target of csCMake gets it when the build has one of them |
 
 ## Levels of checks
 
@@ -147,11 +151,13 @@ program stops at the faulty call.
 | `cscmake_hardening_debug` | `_GLIBCXX_ASSERTIONS` | `_LIBCPP_HARDENING_MODE_DEBUG`: every check, expensive |
 
 The MSVC standard library has them in its Debug runtime. They change the behaviour of a program with such a bug, so no
-default profile has them: a project chooses where, e.g. every check while developing and the cheap ones in what it
-ships, Release and RelWithDebInfo alike (so that RelWithDebInfo profiles and debugs the code of Release):
+level has them; csCMake's `Paranoid`, `Coverage` and `Sanitize` configurations have every check
+([Build configurations](build-configurations.md#the-configurations-of-cscmake)). For the others a project chooses, e.g.
+every check while developing and the cheap ones in what it ships, Release and RelWithDebInfo alike (so that
+RelWithDebInfo profiles and debugs the code of Release):
 
 ```cmake
-cs_add_compile_profile_rule(PROFILE myApp_checks CONFIGS Debug Paranoid PROFILES cscmake_hardening_debug)
+cs_add_compile_profile_rule(PROFILE myApp_checks CONFIGS Debug PROFILES cscmake_hardening_debug)
 cs_add_compile_profile_rule(PROFILE myApp_checks CONFIGS Release RelWithDebInfo PROFILES cscmake_hardening_fast)
 cs_initialize_project(... DEFAULT_COMPILE_PROFILES cscmake_checks_basic myApp_checks)
 ```
@@ -165,19 +171,18 @@ Besides its level of checks, a project chooses its runtime checks: a core librar
 an application less. A project defines its own profile and makes it the default:
 
 ```cmake
-# core library: strict checks, every standard library check while developing, the cheap ones when shipped,
-# sanitizers in a Paranoid configuration
+# core library: strict checks, every standard library check while developing, the cheap ones when shipped (the
+# configurations Paranoid and Sanitize of csCMake add every check and the sanitizers)
 cs_add_compile_profile_rule(PROFILE myCore_policy PROFILES cscmake_checks_strict)
-cs_add_compile_profile_rule(PROFILE myCore_policy CONFIGS Debug Paranoid PROFILES cscmake_hardening_debug)
+cs_add_compile_profile_rule(PROFILE myCore_policy CONFIGS Debug PROFILES cscmake_hardening_debug)
 cs_add_compile_profile_rule(PROFILE myCore_policy CONFIGS Release RelWithDebInfo PROFILES cscmake_hardening_fast)
-cs_add_compile_profile_rule(PROFILE myCore_policy CONFIGS Paranoid
-                            PROFILES cscmake_sanitize_undefined cscmake_sanitize_address)
 
 # application: standard checks, standard library checks in Debug
 cs_add_compile_profile_rule(PROFILE myApp_policy PROFILES cscmake_checks_standard)
 cs_add_compile_profile_rule(PROFILE myApp_policy CONFIGS Debug PROFILES cscmake_hardening_debug)
 
-cs_initialize_project(... DEFAULT_COMPILE_PROFILES myCore_policy)
+cs_initialize_project(... DEFAULT_CONFIG Debug Release RelWithDebInfo Paranoid Sanitize
+                      DEFAULT_COMPILE_PROFILES myCore_policy)
 ```
 
 Inside one project, tests and samples can be looser than the library: their folder sets
@@ -188,5 +193,5 @@ Inside one project, tests and samples can be looser than the library: their fold
 set(CSCMAKE_DEFAULT_COMPILE_PROFILES cscmake_checks_standard)
 ```
 
-Configuration names are chosen by each project (`Paranoid` here), so these are recipes to copy and adapt rather than
-profiles shipped with csCMake.
+The policies depend on the kind of project, so these are recipes to copy and adapt rather than profiles shipped with
+csCMake.

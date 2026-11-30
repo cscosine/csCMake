@@ -56,8 +56,8 @@ project may be looser than its library.
   kernels, set by the project on its tests (`set_tests_properties(... ENVIRONMENT ...)`). When a project needs it.
 - [ ] More profiles: `cscmake_conformance` (MSVC `/Zc:preprocessor /utf-8 /permissive-`), `cscmake_hardening_release`
   (`-D_FORTIFY_SOURCE=3 -fstack-protector-strong -fcf-protection`, MSVC `/sdl /guard:cf`), `cscmake_sanitize_thread`,
-  `cscmake_sanitize_undefined_fatal` (`-fno-sanitize-recover=all`), `cscmake_coverage` (GCC `--coverage`, Clang
-  source-based) with a report target (gcovr / llvm-cov, HTML + Cobertura) for CI.
+  `cscmake_sanitize_undefined_fatal` (`-fno-sanitize-recover=all`); GCC coverage (`--coverage`, gcovr) in
+  `cscmake_coverage`.
 - [ ] Other analyzers, run like clang-tidy (a target over the compile database): cppcheck, IWYU; MSVC `/analyze`.
 - [ ] Warnings from a nested csCMake project: its targets are not `SYSTEM` for the outer project, its headers trigger
   the outer project's warnings: mark them `SYSTEM` for the consumers.

@@ -170,13 +170,22 @@ function(cs_target_use_compile_profiles target_name)
   message(VERBOSE "${CSCMAKE_NAMESPACE}: ${target_name} uses the compile profiles ${profiles}")
 endfunction()
 
-# Return the compile profiles of a target: the default profiles of its folder, then its own ones, each once.
+# Return the compile profiles of a target: cscmake_configurations when the build has a configuration of csCMake
+# (Paranoid, Coverage, Sanitize), the default profiles of its folder, then its own ones, each once.
 #
 # Reads:
 #
 # * target property CSCMAKE_COMPILE_PROFILES
 function(_cs_get_target_compile_profiles target_name profiles_out)
   get_property(profiles TARGET ${target_name} PROPERTY CSCMAKE_COMPILE_PROFILES)
+  cs_get_build_configurations(build_configs)
+  _cs_default_configuration_names(cmake_configs cscmake_configs)
+  foreach(config ${cscmake_configs})
+    if(config IN_LIST build_configs)
+      list(PREPEND profiles cscmake_configurations)
+      break()
+    endif()
+  endforeach()
   list(REMOVE_DUPLICATES profiles)
   set(${profiles_out} "${profiles}" PARENT_SCOPE)
 endfunction()
@@ -413,7 +422,8 @@ endfunction()
 #
 #   The compile profiles of the target: the default ones of its folder (:variable:`CSCMAKE_DEFAULT_COMPILE_PROFILES`,
 #   set by :command:`cs_add_library` / :command:`cs_add_executable`), then the ones of
-#   :command:`cs_target_use_compile_profiles`.
+#   :command:`cs_target_use_compile_profiles`. Applied after ``cscmake_configurations``, the rules of the configurations
+#   of csCMake, when the build has one (:doc:`csCompileProfilesShipped`).
 #
 # Global properties
 # ^^^^^^^^^^^^^^^^^
