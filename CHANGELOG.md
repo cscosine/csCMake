@@ -5,7 +5,7 @@ package, the documentation): GitHub Releases of this repository. How a release i
 [Releasing](docs/contributing/releasing.md). What a project can rely on between releases:
 [Compatibility](docs/user/compatibility.md).
 
-## v1.2.0 (unreleased)
+## v1.2.0 (2026-11-30)
 
 - **Changed, breaking: levels of checks replace the warning profiles and `cscmake_default`.** A project names one
   level; every level has the MSVC basics of `cscmake_default` (`/MP`, `/Zc:__cplusplus`). `cscmake_checks_none`: nothing
