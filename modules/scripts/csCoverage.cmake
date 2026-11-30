@@ -36,8 +36,25 @@ function(_cs_coverage_check)
   endforeach()
 endfunction()
 
+# Fail when the build has no test in the configuration: coverage measures the tests.
+function(_cs_coverage_check_tests)
+  execute_process(
+    COMMAND "${CMAKE_CTEST_COMMAND}" --test-dir "${build_dir}" -C "${config}" --show-only=json-v1
+    OUTPUT_VARIABLE json
+    COMMAND_ERROR_IS_FATAL ANY
+  )
+  string(JSON count LENGTH "${json}" tests)
+  if(count EQUAL 0)
+    _cs_coverage_fail(
+      "no tests in ${config}: coverage measures what the tests (add_test) run; a project without tests has nothing to "
+      "measure (leave Coverage out of its DEFAULT_CONFIG)"
+    )
+  endif()
+endfunction()
+
 # Run the tests of the configuration, each process writing its profile in profiles_dir.
 function(_cs_coverage_run_tests profiles_dir)
+  _cs_coverage_check_tests()
   file(REMOVE_RECURSE "${profiles_dir}")
   file(MAKE_DIRECTORY "${profiles_dir}")
   set(ENV{LLVM_PROFILE_FILE} "${profiles_dir}/%p-%m.profraw")

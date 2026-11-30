@@ -89,6 +89,12 @@ function(_cs_default_configuration_names cmake_out cscmake_out)
   set(${cscmake_out} "Paranoid;Coverage;Sanitize" PARENT_SCOPE)
 endfunction()
 
+# The configurations defined by csCMake that a package never has (the quality checks: never installed), in out: a
+# consumer building in one of them uses the package's Paranoid build (their imported targets).
+function(_cs_never_installed_configuration_names out)
+  set(${out} "Coverage;Sanitize" PARENT_SCOPE)
+endfunction()
+
 # Add the default configuration config (a configuration of CMake, or one defined by csCMake) to the build.
 #
 # Writes:

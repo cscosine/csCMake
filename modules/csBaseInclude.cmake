@@ -69,8 +69,9 @@ endfunction()
 # configuration, one entry per configuration, $<$<CONFIG:<config>>:$<INSTALL_PREFIX>/<includedir>/<config>>: in the
 # usage requirements of an imported target $<CONFIG:...> also matches the configuration CMake selects for it (the mapped
 # ones of MAP_IMPORTED_CONFIG_<CONFIG>), so the headers come from the same configuration as the library; a configuration
-# the package does not have, and not mapped, gets no folder (not a missing one). Absolute ($<INSTALL_PREFIX>): CMake
-# prefixes a relative entry with the install prefix even when it evaluates to nothing.
+# the package does not have, and not mapped, gets no folder (not a missing one). Coverage and Sanitize, never installed,
+# have no entry: a consumer in one of them gets the folder of the configuration selected for it (Paranoid). Absolute
+# ($<INSTALL_PREFIX>): CMake prefixes a relative entry with the install prefix even when it evaluates to nothing.
 function(_cs_installed_include_dirs output_variable)
   _cs_headers_per_configuration(per_configuration)
   if(NOT per_configuration)
@@ -78,8 +79,12 @@ function(_cs_installed_include_dirs output_variable)
     return()
   endif()
   cs_get_build_configurations(configs_list)
+  _cs_never_installed_configuration_names(never_installed)
   set(dirs "")
   foreach(config ${configs_list})
+    if(config IN_LIST never_installed)
+      continue()
+    endif()
     list(
       APPEND dirs
       "$<INSTALL_INTERFACE:$<$<CONFIG:${config}>:$<INSTALL_PREFIX>/${CMAKE_INSTALL_INCLUDEDIR}/${config}>>"

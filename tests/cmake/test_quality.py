@@ -127,6 +127,22 @@ def test_coverage_reports_the_library_not_its_tests(tmp_path: Path) -> None:
 
 
 @pytest.mark.requires("clang++")
+def test_coverage_of_a_build_without_tests_says_so(tmp_path: Path) -> None:
+    """A project listing Coverage with no add_test: a message naming the cause, not a failure of the tests."""
+    files = {name: text for name, text in FILES.items() if "tests" not in name}
+    files["mylib/CMakeLists.txt"] = "cs_add_library(mylib STATIC Lib.cpp)\n"
+    result = configure(
+        tmp_path, _body("Debug Coverage"), files, args=["-DCMAKE_BUILD_TYPE=Coverage", "-DCMAKE_CXX_COMPILER=clang++"]
+    )
+    assert result.returncode == 0, result.output
+
+    build = _build(tmp_path, "coverage")
+
+    assert build.returncode != 0
+    assert "no tests in Coverage" in _text(build.stdout + build.stderr)
+
+
+@pytest.mark.requires("clang++")
 @pytest.mark.parametrize(
     ("minimum", "below"),
     [

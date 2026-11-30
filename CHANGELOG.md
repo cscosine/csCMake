@@ -63,6 +63,12 @@ package, the documentation): GitHub Releases of this repository. How a release i
   <out-var>)` gives the chain (`Paranoid;Debug`), for the settings a project keeps per configuration
   ([Build configurations](docs/user/build-configurations.md#a-configuration-based-on-a-custom-one)).
 
+Release candidate 2 (since `v1.3.0-rc1`): fixed, an installed package of a project listing `Coverage` or `Sanitize`
+named their include folders, which are never installed: a consumer building in `Coverage` or `Sanitize` failed to
+configure ("includes non-existent path .../include/Coverage"). The package has no include folder for them: the
+consumer gets the one of the configuration selected for it (Paranoid). Changed: the target `coverage` of a build
+without tests fails with "no tests in Coverage" (it reported "the tests failed"). No change in the projects.
+
 ## v1.2.0 (2026-11-30)
 
 - **Changed, breaking: levels of checks replace the warning profiles and `cscmake_default`.** A project names one

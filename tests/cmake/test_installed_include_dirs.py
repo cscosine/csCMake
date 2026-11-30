@@ -73,3 +73,21 @@ def test_a_consumer_configuration_the_package_does_not_have(tmp_path: Path, mapp
     assert result.returncode == 0, result.output
     build_rules = (tmp_path / "consumer" / "build" / "build.ninja").read_text(encoding="utf-8")
     assert bool(re.search(r"install[/\\]include[/\\]Debug", build_rules)) == mapped
+
+
+def test_the_configurations_never_installed_have_no_folder(tmp_path: Path) -> None:
+    """Coverage and Sanitize are never installed: no folder of theirs; a consumer in Coverage generates (no missing
+    folder) and gets the headers of the configuration selected for it."""
+    prefix = _package(tmp_path, "Debug Paranoid Coverage Sanitize")
+
+    exported = _exported_include_dirs(prefix)
+    assert "include/Paranoid" in exported
+    assert "Coverage" not in exported and "Sanitize" not in exported
+
+    args = [f"-DCMAKE_PREFIX_PATH={prefix.as_posix()}", "-DCMAKE_BUILD_TYPE=Coverage"]
+    args.append("-DCMAKE_MAP_IMPORTED_CONFIG_COVERAGE=Debug")
+    result = configure(tmp_path / "consumer", CONSUMER, MAIN, args=args)
+
+    assert result.returncode == 0, result.output
+    build_rules = (tmp_path / "consumer" / "build" / "build.ninja").read_text(encoding="utf-8")
+    assert re.search(r"install[/\\]include[/\\]Debug", build_rules)
