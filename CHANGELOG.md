@@ -5,7 +5,7 @@ package, the documentation): GitHub Releases of this repository. How a release i
 [Releasing](docs/contributing/releasing.md). What a project can rely on between releases:
 [Compatibility](docs/user/compatibility.md).
 
-## v1.3.0 (unreleased)
+## v1.3.0 (2026-12-01)
 
 - **New, breaking for the projects defining `Paranoid`: the configurations `Paranoid`, `Coverage` and `Sanitize` are
   defined by csCMake**, the same in every project, listed in `DEFAULT_CONFIG` in any combination
