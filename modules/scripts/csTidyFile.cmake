@@ -59,7 +59,9 @@ endfunction()
 
 _cs_tidy_write_depfile()
 
-set(extra_arguments --quiet "--extra-arg=-Wno-unknown-warning-option")
+# every header: the report keeps the files of the targets (HeaderFilterRegex of .clang-tidy is not applied when the file
+# is reached through a symbolic link)
+set(extra_arguments --quiet "--header-filter=.*" "--extra-arg=-Wno-unknown-warning-option")
 if(omp_dir)
   list(APPEND extra_arguments "--extra-arg-before=-isystem${omp_dir}")
 endif()

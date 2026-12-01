@@ -69,6 +69,11 @@ configure ("includes non-existent path .../include/Coverage"). The package has n
 consumer gets the one of the configuration selected for it (Paranoid). Changed: the target `coverage` of a build
 without tests fails with "no tests in Coverage" (it reported "the tests failed"). No change in the projects.
 
+Release candidate 3 (since `v1.3.0-rc2`): fixed, the target `tidy` of a project whose sources are reached through a
+symbolic link (a workspace of links) reported no finding in the headers: clang-tidy did not apply the
+`HeaderFilterRegex` of `.clang-tidy` there. It runs with `--header-filter=.*`; the report keeps the files of the
+targets, as before. No change in the projects.
+
 ## v1.2.0 (2026-11-30)
 
 - **Changed, breaking: levels of checks replace the warning profiles and `cscmake_default`.** A project names one

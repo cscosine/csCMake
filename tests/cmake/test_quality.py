@@ -255,6 +255,28 @@ def test_tidy_judges_each_finding_by_the_level_of_the_target_owning_its_file(tmp
 
 
 @pytest.mark.skipif(not CLANG_TIDY.is_file(), reason="the clang-tidy of the dev venv")
+@pytest.mark.skipif(sys.platform == "win32", reason="symbolic links need a privilege on Windows")
+def test_tidy_judges_the_headers_of_a_project_reached_through_a_symbolic_link(tmp_path: Path) -> None:
+    """The sources through a link to their folder, the build folder outside it (a workspace of links): the findings in
+    the headers are reported too."""
+    (tmp_path / "real").mkdir()
+    link = tmp_path / "workspace" / "project"
+    link.parent.mkdir()
+    link.symlink_to(tmp_path / "real", target_is_directory=True)
+    build_dir = tmp_path / "workspace" / "build"
+    result = configure(
+        link, _tidy_body(), TIDY_FILES, args=["-B", str(build_dir), f"-DCSCMAKE_CLANG_TIDY={CLANG_TIDY}"]
+    )
+    assert result.returncode == 0, result.output
+
+    build = subprocess.run(["cmake", "--build", str(build_dir), "--target", "tidy"], capture_output=True, text=True)
+
+    findings = (build_dir / "tidy" / "findings.txt").read_text(encoding="utf-8")
+    assert "Lib.hpp:3:32: error: use nullptr [modernize-use-nullptr] (mylib: strict)" in findings
+    assert "[tidy] Debug: 2 errors, 1 warnings" in _text(build.stdout + build.stderr)
+
+
+@pytest.mark.skipif(not CLANG_TIDY.is_file(), reason="the clang-tidy of the dev venv")
 def test_tidy_passes_with_warnings_only(tmp_path: Path) -> None:
     files = dict(TIDY_FILES)
     files["mylib/Lib.hpp"] = files["mylib/Lib.hpp"].replace("return 0;", "return nullptr;")

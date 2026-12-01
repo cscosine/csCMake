@@ -19,10 +19,11 @@
 #
 # ``tidy``
 #   Where the generator writes a compile database (Ninja, Makefiles; :variable:`CMAKE_EXPORT_COMPILE_COMMANDS`):
-#   clang-tidy, with the ``.clang-tidy`` of the project, on every C and C++ source of the csCMake targets whose level of
-#   checks is not ``none``, in one configuration: Paranoid, else Debug (a single-config generator: the one of the
-#   build). One command per file, run in parallel by the build tool, rerun when the file, a header it includes, its
-#   compile command or the ``.clang-tidy`` change. Each finding is judged by the level of the target owning its file
+#   clang-tidy, with the ``.clang-tidy`` of the project (its ``HeaderFilterRegex`` replaced by every header: the files
+#   that count are those of the targets), on every C and C++ source of the csCMake targets whose level of checks is not
+#   ``none``, in one configuration: Paranoid, else Debug (a single-config generator: the one of the build). One
+#   command per file, run in parallel by the build tool, rerun when the file, a header it includes, its compile command
+#   or the ``.clang-tidy`` change. Each finding is judged by the level of the target owning its file
 #   (the target listing it, else the one of the deepest folder holding it; a header of a ``strict`` library is
 #   ``strict`` also from the files of its ``standard`` tests): an error when its check is an error of that level
 #   (``basic``: T1, ``standard``: T1 and T2, ``strict``: every check), else a warning. Printed as compiler messages,
