@@ -48,7 +48,7 @@ The push of the tag runs the `release` workflow (`.github/workflows/release.yml`
 2. when the three pass, the `publish` job builds the documentation, runs `cscmake-release` and creates the GitHub
    Release of the tag with the assets and the release notes.
 
-Once the release is published, fast-forward `stable` to it: `git push origin v<version>:stable`. The documentation
+Once the release is published, fast-forward `stable` to it: `git push origin 'v<version>^{commit}:stable'` (the commit: a branch cannot point to an annotated tag). The documentation
 on GitHub Pages is the one of `stable` (the latest release), published by that push.
 
 ## Pre-releases
