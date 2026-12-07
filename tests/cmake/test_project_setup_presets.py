@@ -53,9 +53,9 @@ def _os_preset(os: str) -> dict[str, object]:
     }
 
 
-def _project(tmp_path: Path, setup: dict[str, object]) -> Path:
-    project = tmp_path / "project"
-    project.mkdir()
+def _project(tmp_path: Path, setup: dict[str, object], folder: str = "project") -> Path:
+    project = tmp_path / folder
+    project.mkdir(parents=True)
     (project / "CMakeLists.txt").write_text(CMAKELISTS, encoding="utf-8")
     presets = {"version": 10, "include": [(PRESETS / "csv1" / "cs-presets-all.json").as_posix()]}
     (project / "CMakePresets.json").write_text(json.dumps(presets), encoding="utf-8")
@@ -104,6 +104,19 @@ def test_a_layout_resolves(tmp_path: Path) -> None:
     project = _project(tmp_path, {"include": [(PRESETS / "layout" / "sibling.json").as_posix()]})
 
     assert _host_presets(project)
+
+
+@pytest.mark.parametrize("generator", GENERATORS, ids=[g.value for g in GENERATORS])
+def test_the_src_layout_puts_the_workspace_above_src(tmp_path: Path, generator: Generator) -> None:
+    """A project in ``<workspace>/src/<project>`` (csorchestrator's checkouts): its build folders in the workspace,
+    beside ``src``, not in ``src``."""
+    project = _project(tmp_path, {"include": [(PRESETS / "layout" / "src.json").as_posix()]}, "src/project")
+    preset, variant, config = _variant_preset(project, generator)
+
+    result = _cmake(project, "--preset", preset)
+
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert _binary(f"{tmp_path.as_posix()}/build/{variant}/project", config) in result.stdout.splitlines()
 
 
 def test_only_the_variant_presets_are_listed(tmp_path: Path) -> None:

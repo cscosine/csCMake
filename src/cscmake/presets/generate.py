@@ -74,6 +74,13 @@ _IN_WORKSPACE = "$env{CSCMAKE_WORKSPACE_ROOT}/csCMake"
 LAYOUTS = {
     "sibling": ("csCMake and the project side by side in the workspace", "${sourceParentDir}", _IN_WORKSPACE, _LONG),
     "sibling-short": ("sibling, short build folder names", "${sourceParentDir}", _IN_WORKSPACE, _SHORT),
+    "src": (
+        "the project in <workspace>/src, csCMake and the build and install folders in the workspace",
+        "${sourceParentDir}/..",
+        _IN_WORKSPACE,
+        _LONG,
+    ),
+    "src-short": ("src, short build folder names", "${sourceParentDir}/..", _IN_WORKSPACE, _SHORT),
     "standalone": (
         "the workspace inside the project: <project>/_csw/csCMake",
         "${sourceDir}/_csw",

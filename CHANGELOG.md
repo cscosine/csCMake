@@ -5,6 +5,13 @@ package, the documentation): GitHub Releases of this repository. How a release i
 [Releasing](docs/contributing/releasing.md). What a project can rely on between releases:
 [Compatibility](docs/user/compatibility.md).
 
+## v1.4.0 (unreleased)
+
+- **New: the layouts `src` and `src-short`**: a project in `<workspace>/src/<project>`, csCMake and the build and
+  install folders in the workspace beside `src/` (`CSCMAKE_WORKSPACE_ROOT` is `${sourceParentDir}/..`). The
+  workspace of csorchestrator 1.0, whose checkouts go in `<workspace>/src/<name>`; with `sibling` there, the
+  workspace would be `src/` itself ([Presets: layouts](docs/user/presets.md#layouts)).
+
 ## v1.3.0 (2026-12-01)
 
 - **New, breaking for the projects defining `Paranoid`: the configurations `Paranoid`, `Coverage` and `Sanitize` are

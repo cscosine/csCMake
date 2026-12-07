@@ -73,6 +73,10 @@ project may be looser than its library.
 
 ## Presets and CI
 
+- [ ] `src` the default layout, `sibling` / `sibling-short` removed (user, 2026-12-07): once every project builds
+  its checkouts in `<workspace>/src/` (csorchestrator 1.0, each inner repository switching with its outer project);
+  the docs, the tutorials, the smoke projects and the usage skill then show `src` (a breaking change: a major
+  version).
 - [ ] A CI generator following the registry (`presets/csv1/variants.json`): a selection of variants per project.
 - [ ] Packaging of applications: CPack (archives, installers), with the deployment above. DEB: the `Depends` from
   `CPACK_DEBIAN_PACKAGE_SHLIBDEPS` (`dpkg-shlibdeps`), the shipped libraries private
