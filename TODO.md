@@ -77,6 +77,11 @@ project may be looser than its library.
   its checkouts in `<workspace>/src/` (csorchestrator 1.0, each inner repository switching with its outer project);
   the docs, the tutorials, the smoke projects and the usage skill then show `src` (a breaking change: a major
   version).
+- [ ] The workflow presets removed (user, 2026-12-09), in the same major version: csorchestrator 1.0 runs the
+  configure / build / install / test presets one command each and never `cmake --workflow`; only 0.1.x uses them
+  (`workflow-<variant>-<configs>`, the `-ALL` files, the quality checks' `workflow-<variant>-<check>`). The
+  generator, the generated files, the tests and the docs lose them; the quality checks keep their configure / build /
+  test presets.
 - [ ] A CI generator following the registry (`presets/csv1/variants.json`): a selection of variants per project.
 - [ ] Packaging of applications: CPack (archives, installers), with the deployment above. DEB: the `Depends` from
   `CPACK_DEBIAN_PACKAGE_SHLIBDEPS` (`dpkg-shlibdeps`), the shipped libraries private
