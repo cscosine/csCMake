@@ -2,6 +2,6 @@
   "version": 10,
   "$comment": "short build folder names: keep Visual Studio builds clear of the 260 characters path limit",
   "include": [
-    "${sourceParentDir}/csCMake/presets/layout/sibling-short.json"
+    "${sourceParentDir}/csCMake/presets/layout/src-short.json"
   ]
 }

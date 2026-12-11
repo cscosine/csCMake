@@ -16,14 +16,15 @@ that configure, build, test and install it.
 ## Where csCMake lives
 
 csCMake is not installed: a project uses a copy of it, and finds it through its presets. The usual layout is a
-*workspace* folder holding csCMake, the projects, and the build and install folders of every project:
+*workspace* folder holding, in `src/`, csCMake and the projects, and beside it the build and install folders of every
+project:
 
 ```mermaid
 flowchart TB
     subgraph ws["workspace/"]
-        cs["csCMake/<br/>(this repository)"]
-        p1["myLib/"]
-        p2["myApp/"]
+        cs["src/csCMake/<br/>(this repository)"]
+        p1["src/myLib/"]
+        p2["src/myApp/"]
         build["build/&lt;variant&gt;/&lt;project&gt;/"]
         install["install/&lt;variant&gt;/&lt;project&gt;/"]
     end
@@ -34,23 +35,23 @@ flowchart TB
 
 ```text
 workspace/
-  csCMake/                     csCMake: a release package, or a git clone
-  myLib/                       a project
-  myApp/                       another project, using myLib
+  src/csCMake/                 csCMake: a release package, or a git clone
+  src/myLib/                   a project
+  src/myApp/                   another project, using myLib
   build/<variant>/<project>/   created by the presets
   install/<variant>/<project>/ created by the presets: other projects find the installed packages here
 ```
 
-This is the `sibling` *layout*. A project chooses its layout in one file (below); the others are `standalone` (a
+This is the `src` *layout*. A project chooses its layout in one file (below); the others are `standalone` (a
 workspace inside the project, e.g. for a self-contained application) and `env` (the workspace and csCMake given by
 environment variables). See [Presets](presets.md#layouts).
 
 Get csCMake in the workspace in one of two ways:
 
 - **a release** (a fixed version): download `csCMake-<version>.tar.gz` (or `.zip`) from the GitHub Releases of csCMake
-  and unpack it in the workspace; it creates `csCMake/`. `SHA256SUMS` lists the checksums of the archives
+  and unpack it in the workspace's `src/`; it creates `src/csCMake/`. `SHA256SUMS` lists the checksums of the archives
   (`sha256sum -c SHA256SUMS --ignore-missing`). The documentation of that version is `csCMake-docs-<version>.zip`;
-- **a git clone**: `git clone <csCMake repository> csCMake`, on a release tag (`git checkout v<version>`) or on a
+- **a git clone**: `git clone <csCMake repository> src/csCMake`, on a release tag (`git checkout v<version>`) or on a
   branch (`main`: the latest release, `dev`: the development).
 
 ## The files of a project

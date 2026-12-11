@@ -132,7 +132,7 @@ runtime library: by hand, in every project.
 ~~~
 
 ~~~json
-{ "version": 10, "include": ["${sourceParentDir}/csCMake/presets/layout/sibling.json"] }
+{ "version": 10, "include": ["${sourceParentDir}/csCMake/presets/layout/src.json"] }
 ~~~
 
 Then configure, build, test and install every configuration in one command:

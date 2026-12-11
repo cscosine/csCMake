@@ -29,6 +29,7 @@ message(STATUS "CSTEST os=${CSTEST_OS}")
 message(STATUS "CSTEST prefix=${CMAKE_PREFIX_PATH}")
 message(STATUS "CSTEST value=${CSTEST_VALUE}")
 message(STATUS "CSTEST binary=${CMAKE_BINARY_DIR}")
+message(STATUS "CSTEST modules=${CMAKE_MODULE_PATH}")
 """
 # the generators of the configure tests: single-config (a folder per build type) and multi-config
 GENERATORS = (Generator.NINJA, Generator.NINJA_MULTI)
@@ -101,7 +102,7 @@ def _binary(root: str, config: str) -> str:
 
 
 def test_a_layout_resolves(tmp_path: Path) -> None:
-    project = _project(tmp_path, {"include": [(PRESETS / "layout" / "sibling.json").as_posix()]})
+    project = _project(tmp_path, {"include": [(PRESETS / "layout" / "src.json").as_posix()]})
 
     assert _host_presets(project)
 
@@ -109,7 +110,7 @@ def test_a_layout_resolves(tmp_path: Path) -> None:
 @pytest.mark.parametrize("generator", GENERATORS, ids=[g.value for g in GENERATORS])
 def test_the_src_layout_puts_the_workspace_above_src(tmp_path: Path, generator: Generator) -> None:
     """A project in ``<workspace>/src/<project>`` (csorchestrator's checkouts): its build folders in the workspace,
-    beside ``src``, not in ``src``."""
+    beside ``src``, not in ``src``; csCMake beside the project, in ``src``."""
     project = _project(tmp_path, {"include": [(PRESETS / "layout" / "src.json").as_posix()]}, "src/project")
     preset, variant, config = _variant_preset(project, generator)
 
@@ -117,11 +118,12 @@ def test_the_src_layout_puts_the_workspace_above_src(tmp_path: Path, generator: 
 
     assert result.returncode == 0, result.stdout + result.stderr
     assert _binary(f"{tmp_path.as_posix()}/build/{variant}/project", config) in result.stdout.splitlines()
+    assert f"-- CSTEST modules={tmp_path.as_posix()}/src/csCMake" in result.stdout.splitlines()
 
 
 def test_only_the_variant_presets_are_listed(tmp_path: Path) -> None:
     """The presets of the project setup are only inherited: the host lists the csv1 presets of the variants only."""
-    project = _project(tmp_path, {"include": [(PRESETS / "layout" / "sibling.json").as_posix()]})
+    project = _project(tmp_path, {"include": [(PRESETS / "layout" / "src.json").as_posix()]})
 
     assert all(name.startswith("csv1-") for name in _host_presets(project)), _host_presets(project)
 

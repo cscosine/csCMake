@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Smoke test of csCMake on one preset variant: configure, build, install and test real projects.
 
-Lays out a workspace the way csCMake consumers do (the presets expect ``${sourceParentDir}/csCMake``):
+Lays out a workspace the way csCMake consumers do, the ``src`` layout (the presets expect csCMake beside the
+project, ``${sourceParentDir}/csCMake``):
 
-    <workspace>/csCMake            the content of the release package (PACKAGE_CONTENT of cscmake-release)
-    <workspace>/<project>          every project of PROJECTS (see tests/smoke/README.md)
+    <workspace>/src/csCMake        the content of the release package (PACKAGE_CONTENT of cscmake-release)
+    <workspace>/src/<project>      every project of PROJECTS (see tests/smoke/README.md)
     <workspace>/build, install     created by the presets
 
 then, for the variant and in the order of PROJECTS (each project finds the previous ones in the install
@@ -218,7 +219,7 @@ def cmake_environment(workspace: Path) -> dict[str, str]:
     return {
         **os.environ,
         "CSCMAKE_WORKSPACE_ROOT": workspace.as_posix(),
-        "CSCMAKE_ROOT": (workspace / "csCMake").as_posix(),
+        "CSCMAKE_ROOT": source_dir(workspace, "csCMake").as_posix(),
     }
 
 
@@ -231,15 +232,20 @@ def run(cmd: Sequence[str | Path], cwd: Path, env: dict[str, str] | None = None)
 
 
 def prepare_workspace(workspace: Path) -> None:
-    """(Re)create the workspace: csCMake and the smoke projects as siblings, no build/install leftovers."""
+    """(Re)create the workspace: csCMake and the smoke projects in ``src/``, no build/install leftovers."""
     workspace.mkdir(parents=True, exist_ok=True)
-    for name in ("csCMake", *(project.name for project in PROJECTS), "build", "install", "deploy", RELOCATED_INSTALL):
+    for name in ("src", "build", "install", "deploy", RELOCATED_INSTALL):
         shutil.rmtree(workspace / name, ignore_errors=True)
-    copy_cscmake(workspace / "csCMake")
+    copy_cscmake(source_dir(workspace, "csCMake"))
     for project in PROJECTS:
-        shutil.copytree(SMOKE_DIR / project.name, workspace / project.name)
+        shutil.copytree(SMOKE_DIR / project.name, source_dir(workspace, project.name))
         if project.standalone:
-            copy_cscmake(workspace / project.name / "_csw" / "csCMake")
+            copy_cscmake(source_dir(source_dir(workspace, project.name) / "_csw", "csCMake"))
+
+
+def source_dir(workspace: Path, name: str) -> Path:
+    """Where a project (or csCMake) of the workspace is: ``<workspace>/src/<name>``."""
+    return workspace / "src" / name
 
 
 def copy_cscmake(target_dir: Path) -> None:
@@ -257,7 +263,7 @@ def copy_cscmake(target_dir: Path) -> None:
 
 def install_dir(workspace: Path, variant: str, project: Project) -> Path:
     """Install folder of ``project``: install/<variant>/<project> of its workspace (csCMakeProjectSetup.json)."""
-    project_workspace = workspace / project.name / "_csw" if project.standalone else workspace
+    project_workspace = source_dir(workspace, project.name) / "_csw" if project.standalone else workspace
     return project_workspace / "install" / variant / project.name
 
 
@@ -316,7 +322,7 @@ def rebuild_against_relocated_install(
         ]:
             shutil.rmtree(build_dir)
         for workflow in workflow_presets(ctx, project.plain or project.debug_release):
-            run(["cmake", "--workflow", workflow], cwd=workspace / name, env=env)
+            run(["cmake", "--workflow", workflow], cwd=source_dir(workspace, name), env=env)
 
 
 _DEBUGGER_CONFIG = re.compile(r"==\s*'([^|']+)\|")
@@ -502,7 +508,11 @@ def run_smoke(variant: str, workspace: Path, lint: bool = True) -> None:
     for project in PROJECTS:
         for workflow in workflow_presets(ctx, project.plain or project.debug_release):
             with group(f"{project.name}: cmake --workflow {workflow}"):
-                run(["cmake", "--workflow", workflow], cwd=workspace / project.name, env=cmake_environment(workspace))
+                run(
+                    ["cmake", "--workflow", workflow],
+                    cwd=source_dir(workspace, project.name),
+                    env=cmake_environment(workspace),
+                )
         if project.quality:
             check_quality(ctx, workspace, project)
         if project.plain:
@@ -619,7 +629,11 @@ def check_quality(ctx: ContextOsArchitectureCompilerGenerator, workspace: Path, 
     each build folder of it lists those checks in its cscmake-checks.json."""
     for workflow in quality_workflow_presets(ctx):
         with group(f"{project.name}: cmake --workflow {workflow}"):
-            run(["cmake", "--workflow", workflow], cwd=workspace / project.name, env=cmake_environment(workspace))
+            run(
+                ["cmake", "--workflow", workflow],
+                cwd=source_dir(workspace, project.name),
+                env=cmake_environment(workspace),
+            )
     if not get_quality_checks(ctx):
         return
     variant = create_context_os_architecture_compiler_generator_string(ctx)

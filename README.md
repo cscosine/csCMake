@@ -71,12 +71,12 @@ here too (the diagrams: GitHub draws them; in VS Code, with the extension Markdo
 
 ## Quick start
 
-csCMake lives next to the projects that use it, in a *workspace*:
+csCMake lives next to the projects that use it, in the `src/` folder of a *workspace*:
 
 ```text
 workspace/
-  csCMake/          git clone of this repository
-  myApp/            your project
+  src/csCMake/      git clone of this repository
+  src/myApp/        your project
 ```
 
 `myApp/CMakePresets.json` includes the presets, `myApp/csCMakeProjectSetup.json` says where csCMake is:
@@ -86,7 +86,7 @@ workspace/
 ```
 
 ```json
-{ "version": 10, "include": ["${sourceParentDir}/csCMake/presets/layout/sibling.json"] }
+{ "version": 10, "include": ["${sourceParentDir}/csCMake/presets/layout/src.json"] }
 ```
 
 `myApp/CMakeLists.txt`:
@@ -134,7 +134,7 @@ Configure, build, install and test, here with GCC and Ninja Multi-Config on Ubun
 the presets of your machine):
 
 ```bash
-cd myApp
+cd src/myApp
 cmake --workflow --preset workflow-csv1-linux-ubuntu24.04-x64-generic-gcc-default-ninjamulticonfig-debug-release
 ```
 

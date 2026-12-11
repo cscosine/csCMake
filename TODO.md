@@ -73,10 +73,6 @@ project may be looser than its library.
 
 ## Presets and CI
 
-- [ ] `src` the default layout, `sibling` / `sibling-short` removed (user, 2026-12-07): once every project builds
-  its checkouts in `<workspace>/src/` (csorchestrator 1.0, each inner repository switching with its outer project);
-  the docs, the tutorials, the smoke projects and the usage skill then show `src` (a breaking change: a major
-  version).
 - [ ] The workflow presets removed (user, 2026-12-09), in the same major version: csorchestrator 1.0 runs the
   configure / build / install / test presets one command each and never `cmake --workflow`; only 0.1.x uses them
   (`workflow-<variant>-<configs>`, the `-ALL` files, the quality checks' `workflow-<variant>-<check>`). The

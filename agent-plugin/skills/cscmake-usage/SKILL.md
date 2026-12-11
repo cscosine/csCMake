@@ -41,9 +41,8 @@ includes one layout, `<csCMake>/presets/layout/<layout>.json`. The `<csCMake>` p
 
 | Layout | Workspace / csCMake | Path in both files |
 |---|---|---|
-| `sibling` | parent folder of the project / `<workspace>/csCMake` | `${sourceParentDir}/csCMake/...` |
-| `src` (csorchestrator 1.0's checkouts in `<workspace>/src/<name>`) | parent of `src/` / `<workspace>/csCMake` | `${sourceParentDir}/../csCMake/...` |
-| `standalone` (what csorchestrator projects use) | `<project>/_csw` (fixed name) / `<workspace>/csCMake` | `${sourceDir}/_csw/csCMake/...` |
+| `src` (the usual one; csorchestrator 1.0's checkouts in `<workspace>/src/<name>`) | parent of `src/` / beside the project, `<workspace>/src/csCMake` | `${sourceParentDir}/csCMake/...` |
+| `standalone` (a csorchestrator project's own source) | `<project>/_csw` (fixed name) / `<workspace>/src/csCMake` | `${sourceDir}/_csw/src/csCMake/...` |
 | `env` | env `CSCMAKE_WORKSPACE_ROOT` / env `CSCMAKE_ROOT` | `$penv{CSCMAKE_ROOT}/...` |
 
 `*-short` variants of each: short build folder names (Visual Studio, 260-character paths). Project values in the

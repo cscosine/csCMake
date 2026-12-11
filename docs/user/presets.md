@@ -16,9 +16,9 @@ and install folders and the search paths.
 ```
 
 The csCMake presets include `csCMakeProjectSetup.json` from the same folder: it chooses the layout (below). The path of
-the first include depends on the layout too: `${sourceParentDir}/csCMake/...` for the `sibling` layouts,
-`${sourceParentDir}/../csCMake/...` for the `src` ones, `${sourceDir}/_csw/csCMake/...` for the `standalone` ones,
-`$penv{CSCMAKE_ROOT}/...` for the `env` ones.
+the first include depends on the layout too: `${sourceParentDir}/csCMake/...` for the `src` layouts (csCMake beside
+the project), `${sourceDir}/_csw/src/csCMake/...` for the `standalone` ones, `$penv{CSCMAKE_ROOT}/...` for the `env`
+ones.
 
 ## Preset names
 
@@ -88,25 +88,24 @@ build folder names are. A project includes one layout in its `csCMakeProjectSetu
 ```json
 {
     "version": 10,
-    "include": ["${sourceParentDir}/csCMake/presets/layout/sibling.json"]
+    "include": ["${sourceParentDir}/csCMake/presets/layout/src.json"]
 }
 ```
 
 | Layout | Workspace (`CSCMAKE_WORKSPACE_ROOT`) | csCMake (`CSCMAKE_ROOT`) | Build folder names |
 |---|---|---|---|
-| `sibling` | the parent folder of the project | `<workspace>/csCMake` | long (variant id) |
-| `sibling-short` | the parent folder of the project | `<workspace>/csCMake` | short |
-| `src` | the parent of the project's parent folder (`<workspace>/src/<project>`) | `<workspace>/csCMake` | long |
-| `src-short` | the parent of the project's parent folder (`<workspace>/src/<project>`) | `<workspace>/csCMake` | short |
-| `standalone` | `<project>/_csw` | `<workspace>/csCMake` | long |
-| `standalone-short` | `<project>/_csw` | `<workspace>/csCMake` | short |
+| `src` | the parent of the project's parent folder (`<workspace>/src/<project>`) | beside the project, `<workspace>/src/csCMake` | long (variant id) |
+| `src-short` | the parent of the project's parent folder (`<workspace>/src/<project>`) | beside the project, `<workspace>/src/csCMake` | short |
+| `standalone` | `<project>/_csw` | `<workspace>/src/csCMake` | long |
+| `standalone-short` | `<project>/_csw` | `<workspace>/src/csCMake` | short |
 | `env` | environment variable `CSCMAKE_WORKSPACE_ROOT` | environment variable `CSCMAKE_ROOT` | long |
 | `env-short` | environment variable `CSCMAKE_WORKSPACE_ROOT` | environment variable `CSCMAKE_ROOT` | short |
 
-- `sibling`: projects and csCMake side by side in a workspace folder; the usual choice.
-- `src`: the projects in the workspace's `src/` folder, csCMake and the build and install folders beside it: the
-  workspace of csorchestrator 1.0, whose checkouts go in `<workspace>/src/<name>`.
-- `standalone`: a self-contained project, with its own workspace (and copy of csCMake) inside it, in `<project>/_csw`:
+- `src`: the projects and csCMake side by side in the workspace's `src/` folder, the build and install folders in the
+  workspace beside `src/`; the usual choice, and the workspace of csorchestrator 1.0, whose checkouts go in
+  `<workspace>/src/<name>`.
+- `standalone`: a self-contained project, with its own workspace inside it, in `<project>/_csw` (and its copy of
+  csCMake in the workspace's `src/`, as in the `src` layout):
   the name is fixed by csCMake (the includes of the project's presets name it too); another place: `env`.
 - `env`: the workspace and csCMake anywhere, e.g. set by a CI job or a shell profile.
 - The short build folder names keep Visual Studio builds clear of the 260-character path limit of Windows.
@@ -136,7 +135,7 @@ The setup includes one of the layouts of the table above, and nothing else:
 ```json
 {
     "version": 10,
-    "include": ["${sourceParentDir}/csCMake/presets/layout/sibling.json"]
+    "include": ["${sourceParentDir}/csCMake/presets/layout/src.json"]
 }
 ```
 
@@ -144,7 +143,7 @@ The setup includes one of the layouts of the table above, and nothing else:
 
 The setup defines `cscmake-project-setup` itself, as a layout does: it inherits `cscmake-common-project-setup` (the
 folders and search paths of the workspace), sets the environment values `CSCMAKE_WORKSPACE_ROOT`, `CSCMAKE_ROOT` and
-`CSCMAKE_BUILD_SUB_DIR` (here those of the `sibling` layout; the files of `presets/layout/` have the others), and adds
+`CSCMAKE_BUILD_SUB_DIR` (here those of the `src` layout; the files of `presets/layout/` have the others), and adds
 the values of the project. They apply to every variant.
 
 ```json
@@ -157,8 +156,8 @@ the values of the project. They apply to every variant.
             "hidden": true,
             "inherits": "cscmake-common-project-setup",
             "environment": {
-                "CSCMAKE_WORKSPACE_ROOT": "${sourceParentDir}",
-                "CSCMAKE_ROOT": "$env{CSCMAKE_WORKSPACE_ROOT}/csCMake",
+                "CSCMAKE_WORKSPACE_ROOT": "${sourceParentDir}/..",
+                "CSCMAKE_ROOT": "${sourceParentDir}/csCMake",
                 "CSCMAKE_BUILD_SUB_DIR": "$env{CSCMAKE_CSV1_SUB_DIR}"
             },
             "cacheVariables": {
@@ -189,8 +188,8 @@ ones too:
             "hidden": true,
             "inherits": "cscmake-common-project-setup",
             "environment": {
-                "CSCMAKE_WORKSPACE_ROOT": "${sourceParentDir}",
-                "CSCMAKE_ROOT": "$env{CSCMAKE_WORKSPACE_ROOT}/csCMake",
+                "CSCMAKE_WORKSPACE_ROOT": "${sourceParentDir}/..",
+                "CSCMAKE_ROOT": "${sourceParentDir}/csCMake",
                 "CSCMAKE_BUILD_SUB_DIR": "$env{CSCMAKE_CSV1_SUB_DIR}"
             }
         },

@@ -8,12 +8,12 @@
         {
             "name": "cscmake-project-setup",
             "displayName": "csCMake Project Setup (src)",
-            "description": "the project in <workspace>/src, csCMake and the build and install folders in the workspace",
+            "description": "the project and csCMake in <workspace>/src, the build and install folders in the workspace",
             "hidden": true,
             "inherits": "cscmake-common-project-setup",
             "environment": {
                 "CSCMAKE_WORKSPACE_ROOT": "${sourceParentDir}/..",
-                "CSCMAKE_ROOT": "$env{CSCMAKE_WORKSPACE_ROOT}/csCMake",
+                "CSCMAKE_ROOT": "${sourceParentDir}/csCMake",
                 "CSCMAKE_BUILD_SUB_DIR": "$env{CSCMAKE_CSV1_SUB_DIR}"
             }
         }

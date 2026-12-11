@@ -1,6 +1,6 @@
 {
   "version": 10,
   "include": [
-    "${sourceDir}/_csw/csCMake/presets/csv1/cs-presets-all.json"
+    "${sourceDir}/_csw/src/csCMake/presets/csv1/cs-presets-all.json"
   ]
 }

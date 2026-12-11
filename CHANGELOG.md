@@ -11,10 +11,19 @@ package, the documentation): GitHub Releases of this repository. How a release i
   7.2), arm64, gcc and clang, Ninja and Ninja Multi-Config, e.g. `csv1-linux-ubuntu22.04-arm64-orin-gcc-default-ninja`:
   C and C++ with `-mcpu=cortex-a78`, CUDA `sm_87` (`presets/common/config-architecture-variants.json`). The smoke
   workflow builds and tests them on GitHub's arm64 runners ([Presets: names](docs/user/presets.md#preset-names)).
-- **New: the layouts `src` and `src-short`**: a project in `<workspace>/src/<project>`, csCMake and the build and
-  install folders in the workspace beside `src/` (`CSCMAKE_WORKSPACE_ROOT` is `${sourceParentDir}/..`). The
-  workspace of csorchestrator 1.0, whose checkouts go in `<workspace>/src/<name>`; with `sibling` there, the
-  workspace would be `src/` itself ([Presets: layouts](docs/user/presets.md#layouts)).
+- **New: the layouts `src` and `src-short`**: a project and csCMake side by side in `<workspace>/src/`
+  (`<workspace>/src/<project>`, `<workspace>/src/csCMake`: the includes of the project are `${sourceParentDir}/csCMake/...`),
+  the build and install folders in the workspace beside `src/` (`CSCMAKE_WORKSPACE_ROOT` is `${sourceParentDir}/..`).
+  The workspace of csorchestrator 1.0, whose checkouts go in `<workspace>/src/<name>`, csCMake's too
+  ([Presets: layouts](docs/user/presets.md#layouts)).
+- **Removed, breaking: the layouts `sibling` and `sibling-short`**: `src` replaces them. A project on `sibling` moves
+  into the workspace's `src/` folder with csCMake, and includes `presets/layout/src.json` (or `src-short.json`) instead:
+  the include paths of its two preset files stay `${sourceParentDir}/csCMake/...`. The layouts are `src`,
+  `standalone` and `env`, each with its `-short` form.
+- **Changed, breaking: the `standalone` layouts find csCMake in `<project>/_csw/src/csCMake`** (was
+  `<project>/_csw/csCMake`): csCMake is in the `src/` folder of every workspace, so a csorchestrator workspace that
+  builds the project itself (`standalone`) and its checkouts (`src`) has one csCMake. A standalone project moves its
+  csCMake copy and includes `${sourceDir}/_csw/src/csCMake/...` in its two preset files.
 
 ## v1.3.0 (2026-12-01)
 

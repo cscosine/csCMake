@@ -69,25 +69,24 @@ PROJECT_SETUP_COMMON_PRESET = "csCMakeProjectSetup-common.json"
 LAYOUT_TEMPLATE = "layout.json.template"
 _LONG = "$env{CSCMAKE_CSV1_SUB_DIR}"
 _SHORT = "$env{CSCMAKE_CSV1_SUB_DIR_SHORT}"
-_IN_WORKSPACE = "$env{CSCMAKE_WORKSPACE_ROOT}/csCMake"
+_IN_SRC = "$env{CSCMAKE_WORKSPACE_ROOT}/src/csCMake"
+_BESIDE = "${sourceParentDir}/csCMake"
 # layout -> (description, CSCMAKE_WORKSPACE_ROOT, CSCMAKE_ROOT, CSCMAKE_BUILD_SUB_DIR)
 LAYOUTS = {
-    "sibling": ("csCMake and the project side by side in the workspace", "${sourceParentDir}", _IN_WORKSPACE, _LONG),
-    "sibling-short": ("sibling, short build folder names", "${sourceParentDir}", _IN_WORKSPACE, _SHORT),
     "src": (
-        "the project in <workspace>/src, csCMake and the build and install folders in the workspace",
+        "the project and csCMake in <workspace>/src, the build and install folders in the workspace",
         "${sourceParentDir}/..",
-        _IN_WORKSPACE,
+        _BESIDE,
         _LONG,
     ),
-    "src-short": ("src, short build folder names", "${sourceParentDir}/..", _IN_WORKSPACE, _SHORT),
+    "src-short": ("src, short build folder names", "${sourceParentDir}/..", _BESIDE, _SHORT),
     "standalone": (
-        "the workspace inside the project: <project>/_csw/csCMake",
+        "the workspace inside the project, <project>/_csw, csCMake in its src: <project>/_csw/src/csCMake",
         "${sourceDir}/_csw",
-        _IN_WORKSPACE,
+        _IN_SRC,
         _LONG,
     ),
-    "standalone-short": ("standalone, short build folder names", "${sourceDir}/_csw", _IN_WORKSPACE, _SHORT),
+    "standalone-short": ("standalone, short build folder names", "${sourceDir}/_csw", _IN_SRC, _SHORT),
     "env": (
         "workspace and csCMake from the environment variables CSCMAKE_WORKSPACE_ROOT and CSCMAKE_ROOT",
         "$penv{CSCMAKE_WORKSPACE_ROOT}",

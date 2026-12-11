@@ -74,15 +74,16 @@ def test_unknown_variant_is_rejected() -> None:
         find_variant("csv1-plan9-v4-mips-generic-tcc-default-make")
 
 
-def test_prepare_workspace_lays_out_siblings_and_cleans_leftovers(tmp_path: Path) -> None:
+def test_prepare_workspace_lays_out_src_and_cleans_leftovers(tmp_path: Path) -> None:
     (tmp_path / "install" / "stale").mkdir(parents=True)
     prepare_workspace(tmp_path)
 
-    assert (tmp_path / "csCMake" / "csCMake.cmake").is_file()
-    assert (tmp_path / "csCMake" / "csCMakeSetup.cmake").is_file()
-    assert (tmp_path / "csCMake" / "presets" / "csv1" / "cs-presets-all.json").is_file()
+    src = tmp_path / "src"
+    assert (src / "csCMake" / "csCMake.cmake").is_file()
+    assert (src / "csCMake" / "csCMakeSetup.cmake").is_file()
+    assert (src / "csCMake" / "presets" / "csv1" / "cs-presets-all.json").is_file()
     for project in PROJECTS:
-        assert (tmp_path / project.name / "CMakePresets.json").is_file(), project.name
+        assert (src / project.name / "CMakePresets.json").is_file(), project.name
     assert not (tmp_path / "install").exists()
 
 

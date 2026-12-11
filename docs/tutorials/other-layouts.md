@@ -1,7 +1,7 @@
 # Other layouts
 
-The previous tutorials use the `sibling` layout: the projects and csCMake side by side in a workspace folder. Two more
-projects show the other layouts (see [Presets](../user/presets.md#layouts)).
+The previous tutorials use the `src` layout: the projects and csCMake side by side in the `src/` folder of a
+workspace. Two more projects show the other layouts (see [Presets](../user/presets.md#layouts)).
 
 ## Workspace from the environment: `csSmokeEnv`
 
@@ -31,8 +31,8 @@ jobs and shells that set the variables once for every project.
 
 ## Its own workspace: `csSmokeStandalone`
 
-A self-contained project keeps its workspace inside: `<project>/_csw/` holds csCMake and the build and install
-folders. The folder name is the standalone layout's, fixed by csCMake; a workspace anywhere else: the `env` layout.
+A self-contained project keeps its workspace inside: `<project>/_csw/` holds csCMake (in its `src/`, as in every
+workspace) and the build and install folders. The folder name is the standalone layout's, fixed by csCMake; a workspace anywhere else: the `env` layout.
 
 ```text
 csSmokeStandalone/
@@ -41,7 +41,7 @@ csSmokeStandalone/
   csCMakeProjectSetup.json
   csSmokeStandalone/
   _csw/
-    csCMake/                  a copy (or a git submodule) of csCMake
+    src/csCMake/              a copy (or a git submodule) of csCMake
     build/  install/          created by the presets
 ```
 
