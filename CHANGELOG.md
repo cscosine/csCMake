@@ -7,6 +7,10 @@ package, the documentation): GitHub Releases of this repository. How a release i
 
 ## v1.4.0 (unreleased)
 
+- **New: the `orin` variants**: NVIDIA Jetson Orin (AGX, NX, Nano) on Ubuntu 22.04 (JetPack 6) and 24.04 (JetPack
+  7.2), arm64, gcc and clang, Ninja and Ninja Multi-Config, e.g. `csv1-linux-ubuntu22.04-arm64-orin-gcc-default-ninja`:
+  C and C++ with `-mcpu=cortex-a78`, CUDA `sm_87` (`presets/common/config-architecture-variants.json`). The smoke
+  workflow builds and tests them on GitHub's arm64 runners ([Presets: names](docs/user/presets.md#preset-names)).
 - **New: the layouts `src` and `src-short`**: a project in `<workspace>/src/<project>`, csCMake and the build and
   install folders in the workspace beside `src/` (`CSCMAKE_WORKSPACE_ROOT` is `${sourceParentDir}/..`). The
   workspace of csorchestrator 1.0, whose checkouts go in `<workspace>/src/<name>`; with `sibling` there, the

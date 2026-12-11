@@ -26,7 +26,7 @@ def test_default_matrix_matches_committed_presets() -> None:
     # filter by name, not glob("*-ALL.json"): globbing is case-insensitive on Windows (matches cs-presets-all.json)
     committed = {p.name.removesuffix("-ALL.json") for p in OUTPUT_DIR.glob("*.json") if p.name.endswith("-ALL.json")}
     assert ids == committed
-    assert len(ids) == 42
+    assert len(ids) == 50  # 42 generic, 8 orin (Ubuntu 22.04 / 24.04, gcc / clang, both Ninja)
 
 
 def test_committed_presets_are_up_to_date() -> None:
@@ -111,3 +111,16 @@ def test_linux_generator_preference(
     arch: Architecture, use_ninja: bool, use_ninjamulti: bool, expected: list[GeneratorWithType]
 ) -> None:
     assert get_supported_generators_linux(arch, use_ninja, use_ninjamulti, generate_all_combinations=False) == expected
+
+
+def test_the_orin_variants() -> None:
+    orin = [
+        c
+        for c in get_supported_context_os_architecture_list()
+        if c.context_os_architecture.architecture_variant == "orin"
+    ]
+    assert {(c.context_os_architecture.os_version, c.context_os_architecture.architecture) for c in orin} == {
+        ("ubuntu22.04", Architecture.ARM64),
+        ("ubuntu24.04", Architecture.ARM64),
+    }
+    assert len(orin) == 8

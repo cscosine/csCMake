@@ -72,7 +72,15 @@
             "hidden": true
         },
         {
+            "name": "cscmake-project-setup-linux-ubuntu22.04-arm64-orin-clang-default-ninja",
+            "hidden": true
+        },
+        {
             "name": "cscmake-project-setup-linux-ubuntu22.04-arm64-generic-clang-default-ninjamulticonfig",
+            "hidden": true
+        },
+        {
+            "name": "cscmake-project-setup-linux-ubuntu22.04-arm64-orin-clang-default-ninjamulticonfig",
             "hidden": true
         },
         {
@@ -80,7 +88,15 @@
             "hidden": true
         },
         {
+            "name": "cscmake-project-setup-linux-ubuntu22.04-arm64-orin-gcc-default-ninja",
+            "hidden": true
+        },
+        {
             "name": "cscmake-project-setup-linux-ubuntu22.04-arm64-generic-gcc-default-ninjamulticonfig",
+            "hidden": true
+        },
+        {
+            "name": "cscmake-project-setup-linux-ubuntu22.04-arm64-orin-gcc-default-ninjamulticonfig",
             "hidden": true
         },
         {
@@ -88,7 +104,15 @@
             "hidden": true
         },
         {
+            "name": "cscmake-project-setup-linux-ubuntu24.04-arm64-orin-clang-default-ninja",
+            "hidden": true
+        },
+        {
             "name": "cscmake-project-setup-linux-ubuntu24.04-arm64-generic-clang-default-ninjamulticonfig",
+            "hidden": true
+        },
+        {
+            "name": "cscmake-project-setup-linux-ubuntu24.04-arm64-orin-clang-default-ninjamulticonfig",
             "hidden": true
         },
         {
@@ -96,7 +120,15 @@
             "hidden": true
         },
         {
+            "name": "cscmake-project-setup-linux-ubuntu24.04-arm64-orin-gcc-default-ninja",
+            "hidden": true
+        },
+        {
             "name": "cscmake-project-setup-linux-ubuntu24.04-arm64-generic-gcc-default-ninjamulticonfig",
+            "hidden": true
+        },
+        {
+            "name": "cscmake-project-setup-linux-ubuntu24.04-arm64-orin-gcc-default-ninjamulticonfig",
             "hidden": true
         },
         {

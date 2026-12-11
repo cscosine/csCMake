@@ -1,0 +1,23 @@
+{
+  "version": 10,
+  "configurePresets": [
+    {
+      "name": "cs-architecture-variant-generic",
+      "displayName": "Generic machine",
+      "description": "The baseline of the architecture: the code runs on every machine of it",
+      "hidden": true
+    },
+    {
+      "name": "cs-architecture-variant-orin",
+      "displayName": "NVIDIA Jetson Orin",
+      "description": "Jetson Orin (AGX, NX, Nano; JetPack 6): its CPU, Cortex-A78AE, and its GPU, sm_87",
+      "hidden": true,
+      "$comment": "CFLAGS / CXXFLAGS / CUDAARCHS: CMake's initial values of CMAKE_<LANG>_FLAGS and CMAKE_CUDA_ARCHITECTURES, for the languages a project enables (no unused variable). cortex-a78: the A78AE's instruction set (AE adds the lockstep), known to gcc 11 and clang 14 of Ubuntu 22.04, which do not know cortex-a78ae",
+      "environment": {
+        "CFLAGS": "-mcpu=cortex-a78",
+        "CXXFLAGS": "-mcpu=cortex-a78",
+        "CUDAARCHS": "87"
+      }
+    }
+  ]
+}

@@ -5,7 +5,8 @@
         "${sourceDir}/csCMakeProjectSetup.json",
         "../common/config-hosts.json",
         "../common/config-generators.json",
-        "../common/config-compilers.json"
+        "../common/config-compilers.json",
+        "../common/config-architecture-variants.json"
     ],
     "configurePresets": [
         {
@@ -19,7 +20,8 @@
                 "cs-host-linux",
                 "cs-generator-ninjamulticonfig",
                 "cs-generator-ninjamulticonfig-architecture-arm64",
-                "cs-compiler-linux-clang-default"
+                "cs-compiler-linux-clang-default",
+                "cs-architecture-variant-generic"
             ],
             "environment": {
                 "CSCMAKE_CSV1_SINGLE_CONFIG_SUB_DIR": "",

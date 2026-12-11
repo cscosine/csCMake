@@ -18,7 +18,7 @@ def test_matrix_has_one_entry_per_registry_variant() -> None:
     ]
 
     assert [e["variant"] for e in entries] == variants
-    assert len(entries) == 42
+    assert len(entries) == 50
     assert all(e["runner"] and e["generator_type"] in ("singleconfig", "multiconfig") for e in entries)
 
 
@@ -28,6 +28,8 @@ def test_matrix_has_one_entry_per_registry_variant() -> None:
         ("csv1-linux-ubuntu22.04-x64-generic-gcc-default-ninja", "ubuntu-22.04"),
         ("csv1-linux-ubuntu24.04-x64-generic-clang-default-ninjamulticonfig", "ubuntu-24.04"),
         ("csv1-linux-ubuntu22.04-arm64-generic-gcc-default-ninjamulticonfig", "ubuntu-22.04-arm"),
+        ("csv1-linux-ubuntu22.04-arm64-orin-gcc-default-ninja", "ubuntu-22.04-arm"),
+        ("csv1-linux-ubuntu24.04-arm64-orin-clang-default-ninja", "ubuntu-24.04-arm"),
         ("csv1-linux-ubuntu24.04-arm64-generic-clang-default-ninja", "ubuntu-24.04-arm"),
         ("csv1-linux-ubuntu26.04-x64-generic-gcc-default-ninja", "ubuntu-26.04"),
         ("csv1-linux-ubuntu26.04-arm64-generic-clang-default-ninjamulticonfig", "ubuntu-26.04-arm"),

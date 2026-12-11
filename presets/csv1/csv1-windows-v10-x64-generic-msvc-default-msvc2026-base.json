@@ -5,7 +5,8 @@
         "${sourceDir}/csCMakeProjectSetup.json",
         "../common/config-hosts.json",
         "../common/config-generators.json",
-        "../common/config-compilers.json"
+        "../common/config-compilers.json",
+        "../common/config-architecture-variants.json"
     ],
     "configurePresets": [
         {
@@ -19,7 +20,8 @@
                 "cs-host-windows",
                 "cs-generator-msvc2026",
                 "cs-generator-msvc2026-architecture-x64",
-                "cs-compiler-windows-msvc-default"
+                "cs-compiler-windows-msvc-default",
+                "cs-architecture-variant-generic"
             ],
             "environment": {
                 "CSCMAKE_CSV1_SINGLE_CONFIG_SUB_DIR": "",

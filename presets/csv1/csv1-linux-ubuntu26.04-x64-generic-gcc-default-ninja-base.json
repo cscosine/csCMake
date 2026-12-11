@@ -6,6 +6,7 @@
         "../common/config-hosts.json",
         "../common/config-generators.json",
         "../common/config-compilers.json",
+        "../common/config-architecture-variants.json",
         "../common/config-build-types.json",
         "../common/build-targets-install.json",
         "../common/test-common.json"
@@ -23,7 +24,8 @@
                 "cs-host-linux",
                 "cs-generator-ninja",
                 "cs-generator-ninja-architecture-x64",
-                "cs-compiler-linux-gcc-default"
+                "cs-compiler-linux-gcc-default",
+                "cs-architecture-variant-generic"
             ],
             "environment": {
                 "CSCMAKE_CSV1_SUB_DIR": "csv1-linux-ubuntu26.04-x64-generic-gcc-default-ninja",

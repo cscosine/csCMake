@@ -54,6 +54,10 @@ ARCHITECTURE_VARIANT_ARM64_ORIN = "orin"
 ARCHITECTURE_VARIANT_ARM64_XAVIER = "xavier"
 ARCHITECTURE_VARIANT_ARM64_NANO = "nano"
 
+ORIN_UBUNTU_VERSIONS = (UbuntuVersions.UBUNTU_22_04.value, UbuntuVersions.UBUNTU_24_04.value)
+"""The Ubuntu of NVIDIA Jetson Orin (AGX, NX, Nano): JetPack 6 is Ubuntu 22.04, JetPack 7.2 Ubuntu 24.04. Its variants,
+``orin``, build for the Orin's CPU and GPU (``presets/common/config-architecture-variants.json``)."""
+
 
 class Compiler(Enum):
     MSVC = "msvc"
@@ -265,8 +269,14 @@ def get_supported_context_os_architecture_list(
     ret: list[ContextOsArchitectureCompilerGenerator] = []
 
     for os_version in get_supported_os_version_list(OS.LINUX):
-        for arch in [Architecture.X64, Architecture.ARM64]:
-            os_arch = ContextOsArchitecture(OS.LINUX, os_version, arch, ARCHITECTURE_VARIANT_GENERIC)
+        machines = [
+            (Architecture.X64, ARCHITECTURE_VARIANT_GENERIC),
+            (Architecture.ARM64, ARCHITECTURE_VARIANT_GENERIC),
+        ]
+        if os_version in ORIN_UBUNTU_VERSIONS:
+            machines.append((Architecture.ARM64, ARCHITECTURE_VARIANT_ARM64_ORIN))
+        for arch, arch_variant in machines:
+            os_arch = ContextOsArchitecture(OS.LINUX, os_version, arch, arch_variant)
             generators = get_supported_generators_linux(arch, use_ninja, use_ninjamulti, generate_all_combinations)
             for compiler in get_supported_compilers_linux():
                 for generator in generators:

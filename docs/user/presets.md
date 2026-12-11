@@ -23,13 +23,14 @@ the first include depends on the layout too: `${sourceParentDir}/csCMake/...` fo
 ## Preset names
 
 ```text
-csv1-<os>-<os version>-<arch>-generic-<compiler>-<compiler version>-<generator>
+csv1-<os>-<os version>-<arch>-<machine>-<compiler>-<compiler version>-<generator>
 ```
 
 | Part | Values |
 |---|---|
 | `<os>-<os version>` | `linux-ubuntu22.04`, `linux-ubuntu24.04`, `linux-ubuntu26.04`, `windows-v10`, `macos-macos15`, `macos-macos26` |
 | `<arch>` | `x64`, `arm64` |
+| `<machine>` | `generic` (the baseline: runs on every machine of the architecture); `orin` (`linux-ubuntu22.04` / `linux-ubuntu24.04`, `arm64`: NVIDIA Jetson Orin, JetPack 6 / 7.2) |
 | `<compiler>` | `gcc`, `clang` (Linux); `msvc`, `msvcclang` (MSVC, MSVC + clang-cl); `appleclang` |
 | `<compiler version>` | `default` (the one of the platform); with Ninja on Windows, the MSVC toolset: `msvc_2022_17`, `msvc_2026_18` |
 | `<generator>` | `ninja`, `ninjamulticonfig`; `msvc2022`, `msvc2026` (Visual Studio); `xcode` |
@@ -38,6 +39,12 @@ The presets set no `CMAKE_OSX_DEPLOYMENT_TARGET` (the oldest macOS the binaries 
 it in its `CMakeLists.txt`, `cs_macos_deployment_target(<version>)` before `project()`
 ([Dependencies](dependencies.md#macos-deployment-target)); a project without csCMake, in its setup
 ([below](#values-of-a-project-without-cscmake)).
+
+An `orin` variant builds for the Jetson Orin (AGX, NX, Nano): `-mcpu=cortex-a78` for C and C++ (the Cortex-A78AE's
+instruction set; gcc and clang of Ubuntu 22.04 do not know `cortex-a78ae`) and CUDA `sm_87`, as the initial values of
+`CMAKE_<LANG>_FLAGS` and `CMAKE_CUDA_ARCHITECTURES` (the environment variables `CFLAGS`, `CXXFLAGS`, `CUDAARCHS` of the
+preset). Its code runs on an Orin, or on an arm64 machine with the same instructions; the `generic` arm64 code runs on
+an Orin too.
 
 `cmake --list-presets` lists the ones of the current machine. From the name of a variant:
 

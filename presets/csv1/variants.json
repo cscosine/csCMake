@@ -250,6 +250,130 @@
       ]
     },
     {
+      "id": "csv1-linux-ubuntu22.04-arm64-orin-gcc-default-ninja",
+      "host": "linux",
+      "osVersion": "ubuntu22.04",
+      "architecture": "arm64",
+      "architectureVariant": "orin",
+      "compiler": "gcc",
+      "compiler_version": "default",
+      "generator": "ninja",
+      "generator_type": "singleconfig",
+      "short": {
+        "csVersion": "v1",
+        "host": "l",
+        "osVersion": "u22.04",
+        "architecture": "a64",
+        "architectureVariant": "o",
+        "compiler": "g",
+        "compiler_version": "d",
+        "generator": "n"
+      },
+      "build_configs": [
+        "debug",
+        "release",
+        "relWithDebInfo",
+        "paranoid"
+      ],
+      "quality_checks": []
+    },
+    {
+      "id": "csv1-linux-ubuntu22.04-arm64-orin-gcc-default-ninjamulticonfig",
+      "host": "linux",
+      "osVersion": "ubuntu22.04",
+      "architecture": "arm64",
+      "architectureVariant": "orin",
+      "compiler": "gcc",
+      "compiler_version": "default",
+      "generator": "ninjamulticonfig",
+      "generator_type": "multiconfig",
+      "short": {
+        "csVersion": "v1",
+        "host": "l",
+        "osVersion": "u22.04",
+        "architecture": "a64",
+        "architectureVariant": "o",
+        "compiler": "g",
+        "compiler_version": "d",
+        "generator": "nm"
+      },
+      "build_configs": [
+        "debug",
+        "release",
+        "relWithDebInfo",
+        "paranoid",
+        "debug-release",
+        "debug-release-relWithDebInfo-paranoid"
+      ],
+      "quality_checks": []
+    },
+    {
+      "id": "csv1-linux-ubuntu22.04-arm64-orin-clang-default-ninja",
+      "host": "linux",
+      "osVersion": "ubuntu22.04",
+      "architecture": "arm64",
+      "architectureVariant": "orin",
+      "compiler": "clang",
+      "compiler_version": "default",
+      "generator": "ninja",
+      "generator_type": "singleconfig",
+      "short": {
+        "csVersion": "v1",
+        "host": "l",
+        "osVersion": "u22.04",
+        "architecture": "a64",
+        "architectureVariant": "o",
+        "compiler": "c",
+        "compiler_version": "d",
+        "generator": "n"
+      },
+      "build_configs": [
+        "debug",
+        "release",
+        "relWithDebInfo",
+        "paranoid"
+      ],
+      "quality_checks": [
+        "tidy",
+        "coverage",
+        "sanitize"
+      ]
+    },
+    {
+      "id": "csv1-linux-ubuntu22.04-arm64-orin-clang-default-ninjamulticonfig",
+      "host": "linux",
+      "osVersion": "ubuntu22.04",
+      "architecture": "arm64",
+      "architectureVariant": "orin",
+      "compiler": "clang",
+      "compiler_version": "default",
+      "generator": "ninjamulticonfig",
+      "generator_type": "multiconfig",
+      "short": {
+        "csVersion": "v1",
+        "host": "l",
+        "osVersion": "u22.04",
+        "architecture": "a64",
+        "architectureVariant": "o",
+        "compiler": "c",
+        "compiler_version": "d",
+        "generator": "nm"
+      },
+      "build_configs": [
+        "debug",
+        "release",
+        "relWithDebInfo",
+        "paranoid",
+        "debug-release",
+        "debug-release-relWithDebInfo-paranoid"
+      ],
+      "quality_checks": [
+        "tidy",
+        "coverage",
+        "sanitize"
+      ]
+    },
+    {
       "id": "csv1-linux-ubuntu24.04-x64-generic-gcc-default-ninja",
       "host": "linux",
       "osVersion": "ubuntu24.04",
@@ -479,6 +603,130 @@
         "osVersion": "u24.04",
         "architecture": "a64",
         "architectureVariant": "g",
+        "compiler": "c",
+        "compiler_version": "d",
+        "generator": "nm"
+      },
+      "build_configs": [
+        "debug",
+        "release",
+        "relWithDebInfo",
+        "paranoid",
+        "debug-release",
+        "debug-release-relWithDebInfo-paranoid"
+      ],
+      "quality_checks": [
+        "tidy",
+        "coverage",
+        "sanitize"
+      ]
+    },
+    {
+      "id": "csv1-linux-ubuntu24.04-arm64-orin-gcc-default-ninja",
+      "host": "linux",
+      "osVersion": "ubuntu24.04",
+      "architecture": "arm64",
+      "architectureVariant": "orin",
+      "compiler": "gcc",
+      "compiler_version": "default",
+      "generator": "ninja",
+      "generator_type": "singleconfig",
+      "short": {
+        "csVersion": "v1",
+        "host": "l",
+        "osVersion": "u24.04",
+        "architecture": "a64",
+        "architectureVariant": "o",
+        "compiler": "g",
+        "compiler_version": "d",
+        "generator": "n"
+      },
+      "build_configs": [
+        "debug",
+        "release",
+        "relWithDebInfo",
+        "paranoid"
+      ],
+      "quality_checks": []
+    },
+    {
+      "id": "csv1-linux-ubuntu24.04-arm64-orin-gcc-default-ninjamulticonfig",
+      "host": "linux",
+      "osVersion": "ubuntu24.04",
+      "architecture": "arm64",
+      "architectureVariant": "orin",
+      "compiler": "gcc",
+      "compiler_version": "default",
+      "generator": "ninjamulticonfig",
+      "generator_type": "multiconfig",
+      "short": {
+        "csVersion": "v1",
+        "host": "l",
+        "osVersion": "u24.04",
+        "architecture": "a64",
+        "architectureVariant": "o",
+        "compiler": "g",
+        "compiler_version": "d",
+        "generator": "nm"
+      },
+      "build_configs": [
+        "debug",
+        "release",
+        "relWithDebInfo",
+        "paranoid",
+        "debug-release",
+        "debug-release-relWithDebInfo-paranoid"
+      ],
+      "quality_checks": []
+    },
+    {
+      "id": "csv1-linux-ubuntu24.04-arm64-orin-clang-default-ninja",
+      "host": "linux",
+      "osVersion": "ubuntu24.04",
+      "architecture": "arm64",
+      "architectureVariant": "orin",
+      "compiler": "clang",
+      "compiler_version": "default",
+      "generator": "ninja",
+      "generator_type": "singleconfig",
+      "short": {
+        "csVersion": "v1",
+        "host": "l",
+        "osVersion": "u24.04",
+        "architecture": "a64",
+        "architectureVariant": "o",
+        "compiler": "c",
+        "compiler_version": "d",
+        "generator": "n"
+      },
+      "build_configs": [
+        "debug",
+        "release",
+        "relWithDebInfo",
+        "paranoid"
+      ],
+      "quality_checks": [
+        "tidy",
+        "coverage",
+        "sanitize"
+      ]
+    },
+    {
+      "id": "csv1-linux-ubuntu24.04-arm64-orin-clang-default-ninjamulticonfig",
+      "host": "linux",
+      "osVersion": "ubuntu24.04",
+      "architecture": "arm64",
+      "architectureVariant": "orin",
+      "compiler": "clang",
+      "compiler_version": "default",
+      "generator": "ninjamulticonfig",
+      "generator_type": "multiconfig",
+      "short": {
+        "csVersion": "v1",
+        "host": "l",
+        "osVersion": "u24.04",
+        "architecture": "a64",
+        "architectureVariant": "o",
         "compiler": "c",
         "compiler_version": "d",
         "generator": "nm"

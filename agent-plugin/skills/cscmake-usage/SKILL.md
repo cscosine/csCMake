@@ -130,8 +130,9 @@ runtimes). Conditions: `CONFIGS`, `COMPILERS` (`CMAKE_CXX_COMPILER_ID`), `FRONTE
 
 ## Presets and building
 
-Name: `csv1-<os>-<os version>-<arch>-generic-<compiler>-<compiler version>-<generator>`, e.g.
-`csv1-linux-ubuntu24.04-x64-generic-gcc-default-ninjamulticonfig`. `cmake --list-presets` shows the ones of the
+Name: `csv1-<os>-<os version>-<arch>-<machine>-<compiler>-<compiler version>-<generator>`, e.g.
+`csv1-linux-ubuntu24.04-x64-generic-gcc-default-ninjamulticonfig`; `<machine>` is `generic`, or `orin` (Ubuntu 22.04 /
+24.04 arm64: NVIDIA Jetson Orin, `-mcpu=cortex-a78`, CUDA `sm_87`). `cmake --list-presets` shows the ones of the
 machine.
 
 | Generator | Configure | Build / install / test | Workflow |

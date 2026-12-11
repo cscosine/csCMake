@@ -5,7 +5,8 @@
         "${sourceDir}/csCMakeProjectSetup.json",
         "../common/config-hosts.json",
         "../common/config-generators.json",
-        "../common/config-compilers.json"
+        "../common/config-compilers.json",
+        "../common/config-architecture-variants.json"
     ],
     "configurePresets": [
         {
@@ -19,7 +20,8 @@
                 "cs-host-@{host}",
                 "cs-generator-@{generator}",
                 "cs-generator-@{generator}-architecture-@{architecture}",
-                "cs-compiler-@{host}-@{compiler}-@{compiler_version}"
+                "cs-compiler-@{host}-@{compiler}-@{compiler_version}",
+                "cs-architecture-variant-@{architectureVariant}"
             ],
             "environment": {
                 "CSCMAKE_CSV1_SINGLE_CONFIG_SUB_DIR": "",
