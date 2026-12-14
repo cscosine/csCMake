@@ -106,6 +106,9 @@ entries in `presets/common/build-configurations.json`.
 - Markers (`tests/conftest.py`; the mechanism, `--run-all` and `--run=<marker>`, is the template's root
   `conftest.py`): `@pytest.mark.smoke` (skipped unless `--run=smoke`, not part of `--run-all`: `smoke.yml` builds
   them in CI) and `@pytest.mark.requires("cmake")` (skipped when the tool is not on PATH).
+- `retry.yml` runs again the jobs GitHub had no runner for (macOS): when a run of `ci.yml`, `smoke.yml` or `release.yml`
+  ends and every 30 minutes, at most 3 times, never a run with a real failure. A new workflow with macOS jobs goes in
+  its two lists.
 
 ### Dependency hygiene
 - When adding a new dev dependency to `[project.optional-dependencies] dev` in
