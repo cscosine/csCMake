@@ -24,6 +24,7 @@ package, the documentation): GitHub Releases of this repository. How a release i
   `<project>/_csw/csCMake`): csCMake is in the `src/` folder of every workspace, so a csorchestrator workspace that
   builds the project itself (`standalone`) and its checkouts (`src`) has one csCMake. A standalone project moves its
   csCMake copy and includes `${sourceDir}/_csw/src/csCMake/...` in its two preset files.
+- **New: an icon**, in the README and the documentation (`assets/`).
 
 ## v1.3.0 (2026-12-01)
 

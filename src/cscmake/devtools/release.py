@@ -43,6 +43,7 @@ PACKAGE_CONTENT = [
     "presets/csv1",
     "presets/layout",
     "README.md",
+    "assets/cscmake-icon.svg",  # shown by README.md
     "CHANGELOG.md",
     "LICENSE",
 ]

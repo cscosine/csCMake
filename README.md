@@ -1,3 +1,5 @@
+<img src="assets/cscmake-icon.svg" alt="A builder with a hammer, behind blocks with the stages of a build: sources, configure, build, test, install" width="160" align="right">
+
 # csCMake
 
 CMake for families of C++ projects: targets, packages, presets for every platform

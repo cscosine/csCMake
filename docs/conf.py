@@ -70,6 +70,8 @@ def _source_revision() -> str:
 
 SOURCE_REVISION = _source_revision()
 html_title = "csCMake"
+html_logo = "../assets/cscmake-icon.svg"
+html_favicon = "../assets/cscmake-icon-small.svg"  # drawn for small sizes: without the blocks
 html_theme_options = {
     # "view / edit this page" links to the sources on GitHub
     "source_repository": REPOSITORY_URL + "/",
