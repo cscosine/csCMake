@@ -1,6 +1,6 @@
 # Runs again the jobs GitHub had no runner for (macOS, mostly): such a job is cancelled after about 17 minutes, without a
-# step, and its run fails. It looks at the failed runs of the last days, when a run ends and by the timer (the end of a
-# run started again from here may not start this workflow). A run is started again only when it has ended, jobs were lost
+# step, and its run fails. It looks at the failed runs of the last days, when a run ends (one started again from here
+# too) and by the timer, in case an end was missed. A run is started again only when it has ended, jobs were lost
 # that way and nothing else failed; the jobs that passed are kept. Left as they are: a run with a real failure, one
 # cancelled by someone, one already started again, one with a newer run of the same workflow on the same branch.
 # GitHub reads this file from the default branch only; from there it covers the runs of every branch and tag.
@@ -12,7 +12,8 @@ on:
     workflows: [CI, smoke, release]
     types: [completed]
   schedule:
-    - cron: "*/30 * * * *"
+    # not at :00 and :30, the busy minutes: GitHub delays or drops the timers there
+    - cron: "7,37 * * * *"
 
 permissions:
   actions: write
