@@ -5,6 +5,10 @@ package, the documentation): GitHub Releases of this repository. How a release i
 [Releasing](docs/contributing/releasing.md). What a project can rely on between releases:
 [Compatibility](docs/user/compatibility.md).
 
+## v1.4.1 (unreleased)
+
+- No change for the projects yet: the shared files of cs-project-template v2.0.0 (`setup.sh` installs with uv).
+
 ## v1.4.0 (2026-12-16)
 
 - **New: the `orin` variants**: NVIDIA Jetson Orin (AGX, NX, Nano) on Ubuntu 22.04 (JetPack 6) and 24.04 (JetPack
