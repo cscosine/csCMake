@@ -5,7 +5,7 @@ package, the documentation): GitHub Releases of this repository. How a release i
 [Releasing](docs/contributing/releasing.md). What a project can rely on between releases:
 [Compatibility](docs/user/compatibility.md).
 
-## v1.4.0 (unreleased)
+## v1.4.0 (2026-12-16)
 
 - **New: the `orin` variants**: NVIDIA Jetson Orin (AGX, NX, Nano) on Ubuntu 22.04 (JetPack 6) and 24.04 (JetPack
   7.2), arm64, gcc and clang, Ninja and Ninja Multi-Config, e.g. `csv1-linux-ubuntu22.04-arm64-orin-gcc-default-ninja`:
