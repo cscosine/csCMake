@@ -65,7 +65,8 @@ presets (cache variables, per OS values, own folders): the levels of
 | looser tests / samples | `set(CSCMAKE_DEFAULT_COMPILE_PROFILES ...)` in their folder before their targets | |
 | every installed header compiles alone | `cs_target_check_installed_headers(t)` | |
 | OpenMP | `cs_target_use_openmp(t PUBLIC)` | |
-| ship an app folder | `cs_deployment(name TARGETS ... [FILES ... DESTINATION ...] [PLUGINS ... DESTINATION ...] [CONFIGS ...])`; Qt GUI: `cs_deployment_qt_gui` | copying DLLs by hand |
+| ship an app folder | `cs_deployment(name TARGETS ... [FILES ... DESTINATION ...] [PLUGINS ... DESTINATION ...] [CONFIGS ...])`; Qt GUI: `cs_deployment_qt_gui`. Its `README.md` and (Linux) `install-system-packages.sh` say and install what the machine needs: written by csCMake | copying DLLs by hand |
+| a sample of a library, built in it and alone | `if(PROJECT_IS_TOP_LEVEL)` around `include(csCMake)` + `cs_initialize_project`, `if(NOT TARGET <ns>::<lib>)` around `cs_find_package`, layout `standalone` | a second copy of the sample |
 | run-time paths / env CMake cannot know | `cs_target_runtime_environment(t PATH ... SET VAR=value)` | |
 | generated headers | `cs_get_generated_dir`, `cs_get_generated_config_dir` (already include folders) | |
 

@@ -175,16 +175,17 @@ deploy/app-Release/
   bin/myApp                      the application (and every target of TARGETS)
   lib/                           the shared libraries it needs: the project's own, and the ones of other packages
                                  (Windows: in bin/, next to the application, with the C++ runtime of MSVC)
-  system-requirements.txt        Linux: what the machine needs from the system, with the apt install line
+  README.md                      its programs, what the machine needs
+  install-system-packages.sh     Linux: installs the packages of the system it needs
 ```
 
 - **Nothing else to write.** The shared libraries of the project come from the targets. The libraries of other
   packages (e.g. OpenCV and Qt from the workspace) are found from the build and copied with their symlinks. The
   libraries of the system are not shipped (Linux: `/lib`, `/usr/lib`; Windows: the `Windows` folder; macOS:
-  `/usr/lib`, `/System`); on Linux `system-requirements.txt` lists them, with their Debian packages, for a machine
-  with the same system release. On Windows with MSVC, the deployment ships the C++ runtime of MSVC
-  (`MSVC_RUNTIME OFF`: the machine needs the Visual C++ Redistributable); a Debug deployment fails there (the debug
-  runtime is not redistributable).
+  `/usr/lib`, `/System`); on Linux `install-system-packages.sh` installs their Debian packages, on a machine with the
+  same system release (`README.md` lists them, with the command by hand; `--yes`: without asking). On Windows with
+  MSVC, the deployment ships the C++ runtime of MSVC (`MSVC_RUNTIME OFF`: the machine needs the Visual C++
+  Redistributable); a Debug deployment fails there (the debug runtime is not redistributable).
 - **Checked.** The install fails if the folder would not run: a library not found, or a library of the system
   loaded instead of the copy in the folder (e.g. the Qt of the system).
 - **Independent of the package.** Nothing of it goes to the install folder, and it can ship targets the package does
@@ -210,6 +211,7 @@ warning). [csDeployment](../reference/csDeployment.rst) is the reference.
 - [Targets and sources](targets.md): libraries, executables, sources and installed headers, links, when the
   project is finalized.
 - [Dependencies](dependencies.md): other packages, and other csCMake projects.
+- [The sample of a library](samples.md): a small application built alone, as a user of the library would.
 - [Installed packages](install.md): components and the generated `<namespace>Config.cmake`.
 - [Build configurations](build-configurations.md), [Compile profiles](compile-profiles.md), [Presets](presets.md).
 - [Troubleshooting](troubleshooting.md).

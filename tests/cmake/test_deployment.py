@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from tests.cmake.cmake_project import Configured, after_finalize, configure
+from tests.cmake.cmake_project import REPO_ROOT, Configured, after_finalize, configure
 
 # the targets compile: a C++ compiler on PATH (on Windows: the Visual Studio developer environment)
 pytestmark = pytest.mark.requires("cmake", "ninja")
@@ -20,8 +20,9 @@ pytestmark = pytest.mark.requires("cmake", "ninja")
 EXE = ".exe" if sys.platform == "win32" else ""
 # a shared library of the project in a deployment: next to the executables on Windows, else in lib/
 SHARED_LIB = {"win32": "bin/core.dll", "darwin": "lib/libcore.dylib"}.get(sys.platform, "lib/libcore.so")
-# the libraries of the system a deployment needs (Linux)
-REPORT = {"system-requirements.txt"} if sys.platform == "linux" else set()
+# what a deployment says to who runs it: the script on Linux, when the packages are known (dpkg-query)
+SCRIPT = "install-system-packages.sh"
+INSTRUCTIONS = {"README.md", *([SCRIPT] if sys.platform == "linux" and shutil.which("dpkg-query") else [])}
 RELEASE = ["-DCMAKE_BUILD_TYPE=Release"]
 
 INIT = "enable_language(CXX)\ncs_initialize_project(NAMESPACE cstest CXX_STANDARD 17 DEFAULT_CONFIG Debug Release)\n"
@@ -87,7 +88,7 @@ def test_ships_the_targets_and_their_shared_libraries_only(tmp_path: Path) -> No
     static library, nor headers, import libraries, CMake files. The deployed application runs."""
     deploy = _deploy(tmp_path, "cs_deployment(demo TARGETS app)\n", "cs_deploy_demo")
 
-    assert _files(deploy / "demo-Release") == {f"bin/app{EXE}", SHARED_LIB, *REPORT}
+    assert _files(deploy / "demo-Release") == {f"bin/app{EXE}", SHARED_LIB, *INSTRUCTIONS}
     run = subprocess.run([str(deploy / "demo-Release" / "bin" / f"app{EXE}")], check=False)
     assert run.returncode == 0
 
@@ -116,7 +117,7 @@ def test_the_install_makes_the_deployment_in_its_own_folder(tmp_path: Path) -> N
 
     assert result.returncode == 0, result.output
     deployed = _files(tmp_path / "build" / "deploy" / "demo-Release")
-    assert deployed == {f"bin/app{EXE}", f"bin/sample{EXE}", SHARED_LIB, "share/demo/sample.txt", *REPORT}
+    assert deployed == {f"bin/app{EXE}", f"bin/sample{EXE}", SHARED_LIB, "share/demo/sample.txt", *INSTRUCTIONS}
     installed = _files(tmp_path / "install")
     assert f"bin/app{EXE}" in installed
     assert not any("sample" in name for name in installed), installed
@@ -177,7 +178,7 @@ add_subdirectory(samples)
         f"bin/app{EXE}",
         f"bin/sample{EXE}",
         SHARED_LIB,
-        *REPORT,
+        *INSTRUCTIONS,
         "share/demo/sample.txt",
         "d/data/sample.txt",
         "d/data/sub/more.txt",
@@ -196,8 +197,8 @@ def test_two_deployments_each_complete(tmp_path: Path) -> None:
         assert built.returncode == 0, built.stdout + built.stderr
 
     deploy = tmp_path / "build" / "deploy"
-    assert _files(deploy / "first-Release") == {f"bin/app{EXE}", SHARED_LIB, *REPORT}
-    assert _files(deploy / "second-Release") == {f"bin/sample{EXE}", SHARED_LIB, *REPORT}
+    assert _files(deploy / "first-Release") == {f"bin/app{EXE}", SHARED_LIB, *INSTRUCTIONS}
+    assert _files(deploy / "second-Release") == {f"bin/sample{EXE}", SHARED_LIB, *INSTRUCTIONS}
     for folder, program in (("first-Release", "app"), ("second-Release", "sample")):
         assert subprocess.run([str(deploy / folder / "bin" / f"{program}{EXE}")], check=False).returncode == 0
 
@@ -388,7 +389,7 @@ cs_deployment(demo TARGETS inner_app)
 
 WINDOWS = sys.platform == "win32"
 MACOS = sys.platform == "darwin"
-linux_only = pytest.mark.skipif(sys.platform != "linux", reason="system-requirements.txt: Linux only")
+linux_only = pytest.mark.skipif(sys.platform != "linux", reason="Linux only")
 rpath_only = pytest.mark.skipif(WINDOWS, reason="RPATH: Linux and macOS")
 windows_only = pytest.mark.skipif(not WINDOWS, reason="Windows only")
 
@@ -499,8 +500,8 @@ def test_ships_the_libraries_of_other_packages(tmp_path: Path) -> None:
         assert "2 libraries of other packages shipped" in _text(built.stdout)
 
     deploy = tmp_path / "project" / "build" / "deploy"
-    assert _files(deploy / "first-Release") == {f"bin/app{EXE}", SHARED_LIB, *EXT_FILES, *REPORT}
-    assert _files(deploy / "second-Release") == {f"bin/sample{EXE}", SHARED_LIB, *EXT_FILES, *REPORT}
+    assert _files(deploy / "first-Release") == {f"bin/app{EXE}", SHARED_LIB, *EXT_FILES, *INSTRUCTIONS}
+    assert _files(deploy / "second-Release") == {f"bin/sample{EXE}", SHARED_LIB, *EXT_FILES, *INSTRUCTIONS}
     if not WINDOWS:
         assert (deploy / "first-Release" / EXT_SYMLINK).is_symlink()
     for folder, program in (("first-Release", "app"), ("second-Release", "sample")):
@@ -527,7 +528,7 @@ def test_plugins(tmp_path: Path) -> None:
 
     assert built.returncode == 0, built.stdout + built.stderr
     deploy = tmp_path / "project" / "build" / "deploy" / "demo-Release"
-    assert _files(deploy) == {f"bin/app{EXE}", SHARED_LIB, *EXT_FILES, EXT3_FILE, PLUGIN_FILE, *REPORT}
+    assert _files(deploy) == {f"bin/app{EXE}", SHARED_LIB, *EXT_FILES, EXT3_FILE, PLUGIN_FILE, *INSTRUCTIONS}
     if not WINDOWS:  # Windows: the DLLs of a plugin are found next to the executable that loads it
         load = f"import ctypes; ctypes.CDLL({str(deploy / PLUGIN_FILE)!r})"
         assert subprocess.run([sys.executable, "-c", load], env={}, check=False).returncode == 0
@@ -619,7 +620,7 @@ def test_excluded_libraries(tmp_path: Path) -> None:
 
     assert built.returncode == 0, built.stdout + built.stderr
     deployed = _files(tmp_path / "project" / "build" / "deploy" / "demo-Release")
-    assert deployed == {f"bin/app{EXE}", SHARED_LIB, *_ext_files("ext"), *REPORT}
+    assert deployed == {f"bin/app{EXE}", SHARED_LIB, *_ext_files("ext"), *INSTRUCTIONS}
 
 
 @linux_only
@@ -636,23 +637,140 @@ def test_libraries_without_rpath(tmp_path: Path) -> None:
     assert "ext2" in output.split("libraries not found from the build tree")[1]
 
 
+debian_only = pytest.mark.skipif(
+    sys.platform != "linux" or shutil.which("dpkg-query") is None, reason="the packages of the system: dpkg-query"
+)
+
+
+def _demo_readme(project_dir: Path) -> str:
+    return (project_dir / "build" / "deploy" / "demo-Release" / "README.md").read_text(encoding="utf-8")
+
+
+def test_readme(tmp_path: Path) -> None:
+    """README.md: the deployment, its project, its programs, on every system."""
+    _deploy(tmp_path, "cs_deployment(demo TARGETS app sample)\n", "cs_deploy_demo")
+
+    readme = _demo_readme(tmp_path)
+    assert readme.startswith("# demo\n"), readme
+    assert "The deployment `demo` of cstest " in readme
+    assert f"- `bin/app{EXE}`\n- `bin/sample{EXE}`\n" in readme
+    assert "## What the machine needs" in readme
+
+
 @linux_only
-def test_system_requirements(tmp_path: Path) -> None:
-    """system-requirements.txt: the libraries of the system the deployment needs (libc), with their Debian
-    packages and the apt install line when dpkg-query is there; not the libraries it ships."""
+def test_readme_lists_the_libraries_of_the_system(tmp_path: Path) -> None:
+    """The libraries of the system the deployment needs (libc), not the ones it ships."""
     ext = _external(tmp_path)
     built = _deploy_ext(tmp_path / "project", ext, "cs_deployment(demo TARGETS app)\n")
     assert built.returncode == 0, built.stdout + built.stderr
 
-    report = (tmp_path / "project" / "build" / "deploy" / "demo-Release" / "system-requirements.txt").read_text(
-        encoding="utf-8"
+    readme = _demo_readme(tmp_path / "project")
+    assert "| `libc.so.6` | " in readme, readme
+    assert "libext" not in readme, readme
+    assert "libcore" not in readme, readme
+
+
+def test_a_readme_of_the_project_is_not_overwritten(tmp_path: Path) -> None:
+    """The project ships a README.md at the top of the deployment: it fails, saying where to put it."""
+    body = "cs_deployment(demo TARGETS app FILES README.md DESTINATION .)\n"
+    result = configure(tmp_path, INIT + TARGETS + body, {**SOURCES, "README.md": "mine\n"}, args=RELEASE)
+    assert result.returncode == 0, result.output
+
+    built = _build(tmp_path, "cs_deploy_demo")
+
+    assert built.returncode != 0
+    assert "README.md: the one of the deployment is written by csCMake" in _text(built.stdout + built.stderr)
+
+
+def _executable(path: Path, text: str) -> None:
+    path.write_text(text, encoding="utf-8")
+    path.chmod(0o755)
+
+
+def _run_script(deployment: Path, tools: Path, uid: int, *arguments: str) -> subprocess.CompletedProcess[str]:
+    """install-system-packages.sh with an apt-get, a sudo and an id that only say what they are asked."""
+    tools.mkdir(exist_ok=True)
+    _executable(tools / "apt-get", '#!/bin/sh\necho "apt-get $*"\n')
+    _executable(tools / "sudo", '#!/bin/sh\necho "sudo $*"\n')
+    _executable(tools / "id", f"#!/bin/sh\necho {uid}\n")
+    environment = {**os.environ, "PATH": f"{tools}{os.pathsep}{os.environ['PATH']}"}
+    return subprocess.run(
+        [str(deployment / SCRIPT), *arguments], capture_output=True, text=True, env=environment, check=False
     )
-    names = {line.split()[0] for line in report.splitlines() if line and not line.startswith(("#", "apt "))}
-    assert "libc.so.6" in names, report
-    assert not any(name.startswith(("libext", "libcore")) for name in names), report
-    if shutil.which("dpkg-query"):
-        apt = next(line for line in report.splitlines() if line.startswith("apt install "))
-        assert "libc6" in apt.split()[2:], report
+
+
+@debian_only
+def test_install_system_packages(tmp_path: Path) -> None:
+    """The script installs the packages README.md names, as root with sudo when needed, with its arguments; no warning
+    on the system it was made on, one on another."""
+    deployment = _deploy(tmp_path, "cs_deployment(demo TARGETS app)\n", "cs_deploy_demo") / "demo-Release"
+    by_hand = re.search(r"^sudo (apt-get install --no-install-recommends) (.+)$", _demo_readme(tmp_path), re.MULTILINE)
+    assert by_hand is not None
+    command, packages = by_hand.groups()
+
+    root = _run_script(deployment, tmp_path / "tools", 0, "--yes")
+    assert root.returncode == 0, root.stderr
+    assert root.stdout.splitlines() == ["apt-get update", f"{command} --yes {packages}"]
+    assert root.stderr == ""
+
+    user = _run_script(deployment, tmp_path / "tools", 1000)
+    assert user.stdout.splitlines() == ["sudo apt-get update", f"sudo {command} {packages}"]
+
+    script = deployment / SCRIPT
+    text = script.read_text(encoding="utf-8")
+    _executable(script, re.sub(r'!= "[^"]+"', '!= "ubuntu 1.0"', text))
+    other = _run_script(deployment, tmp_path / "tools", 0)
+    assert other.returncode == 0
+    assert other.stderr.startswith("warning: made for "), other.stderr
+
+
+# a few installed packages: gui brings x11, which brings xcb; c and gcc need each other; alt needs xcb or wayland
+DPKG_QUERY = """#!/bin/sh
+for package in "$@"; do
+  case $package in
+    gui) echo "gui=, x11 (>= 2:1.6), c (>= 2.35)" ;;
+    x11) echo "x11=c, xcb" ;;
+    xcb) echo "xcb=, c" ;;
+    c) echo "c=, gcc:any" ;;
+    gcc) echo "gcc=c (= 1), gcc-base (= 12)" ;;
+    gcc-base) echo "gcc-base=, " ;;
+    alt) echo "alt=, xcb | wayland" ;;
+    wayland) echo "wayland=, " ;;
+  esac
+done
+"""
+
+
+@linux_only
+@pytest.mark.parametrize(
+    ("packages", "minimal"),
+    [
+        ("gui;x11;xcb;c", "gui"),  # through another of the list
+        ("gui;xcb", "gui"),  # through one that is not in the list
+        ("xcb;x11", "x11"),
+        ("gcc;c", "gcc"),  # each needs the other: one stays
+        ("alt;xcb", "alt;xcb"),  # an alternative: another machine may have the other one
+        ("xcb;wayland", "wayland;xcb"),
+        ("unheard;c", "c;unheard"),
+        ("", ""),
+    ],
+)
+def test_minimal_packages(tmp_path: Path, packages: str, minimal: str) -> None:
+    """The packages to install: without those another one brings."""
+    _executable(tmp_path / "dpkg-query", DPKG_QUERY)
+    script = tmp_path / "script.cmake"
+    instructions = REPO_ROOT / "modules" / "scripts" / "csDeploymentInstructions.cmake"
+    script.write_text(
+        f'cmake_policy(VERSION 3.31)\ninclude("{instructions}")\n'
+        f'_cs_deployment_minimal_packages("{packages}" out)\nmessage("result=${{out}}")\n',
+        encoding="utf-8",
+    )
+    environment = {**os.environ, "PATH": f"{tmp_path}{os.pathsep}{os.environ['PATH']}"}
+
+    run = subprocess.run(["cmake", "-P", str(script)], capture_output=True, text=True, env=environment, check=False)
+
+    assert run.returncode == 0, run.stderr
+    assert f"result={minimal}\n" in run.stderr
 
 
 @windows_only
@@ -663,6 +781,7 @@ def test_msvc_runtime(tmp_path: Path) -> None:
 
     deploy = _deploy(tmp_path / "off", "cs_deployment(demo TARGETS app MSVC_RUNTIME OFF)\n", "cs_deploy_demo")
     assert not any(MSVC_RUNTIME_FILE.match(name) for name in _all_files(deploy / "demo-Release"))
+    assert "Visual C++ Redistributable" in _demo_readme(tmp_path / "off")
 
 
 @windows_only

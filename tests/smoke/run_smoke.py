@@ -553,7 +553,7 @@ def shared_library_prefix(name: str) -> str:
 
 def check_deployment_files(folder: Path, deployment: Deployment, config: Config) -> None:
     """The application, the shared libraries it ships and the files of the deployment are in ``folder``, nothing that
-    is not run time; Windows with MSVC: its C++ runtime; Linux: system-requirements.txt (libc among them)."""
+    is not run time; Windows with MSVC: its C++ runtime; README.md; Linux: install-system-packages.sh."""
     suffix = ".exe" if os.name == "nt" else ""
     files = {path.relative_to(folder).as_posix() for path in folder.rglob("*") if path.is_file()}
     print(f"{folder}: {sorted(files)}", flush=True)
@@ -563,10 +563,11 @@ def check_deployment_files(folder: Path, deployment: Deployment, config: Config)
             raise SmokeError(f"{folder}: no {prefix}* in {sorted(files)}")
     if os.name == "nt" and not any(name.lower().startswith("bin/vcruntime") for name in files):
         raise SmokeError(f"{folder}: no C++ runtime of MSVC (bin/vcruntime*.dll)")
+    expected.add("README.md")
     if sys.platform == "linux":
-        report = folder / "system-requirements.txt"
-        if not report.is_file() or "libc.so.6 " not in report.read_text(encoding="utf-8"):
-            raise SmokeError(f"{report}: missing, or without libc.so.6")
+        expected.add("install-system-packages.sh")
+        if "libc.so.6" not in (folder / "README.md").read_text(encoding="utf-8"):
+            raise SmokeError(f"{folder / 'README.md'}: without libc.so.6")
     if missing := expected - files:
         raise SmokeError(f"{folder}: missing {sorted(missing)}")
     if unexpected := sorted(name for name in files if name.endswith(NOT_DEPLOYED_SUFFIXES)):

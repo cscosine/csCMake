@@ -148,8 +148,8 @@ The package is installed in `workspace/install/<variant>/myApp/`, where other pr
 `workspace/deploy/<variant>/myApp/app-Release/`: a folder that runs on a clean machine. It holds the
 application with every shared library it needs that the system does not provide: the project's own, and the ones of
 other packages (OpenCV, Qt, ...), taken from your workspace and never from the system. The install then checks that
-the folder runs on its own, and fails if it would not. On Linux, `system-requirements.txt` lists what the machine needs
-from the system, as an `apt install` line; on Windows, the C++ runtime of MSVC is shipped too. Linux, Windows and
+the folder runs on its own, and fails if it would not. Its `README.md` says what the machine needs; on Linux,
+`install-system-packages.sh` installs it; on Windows, the C++ runtime of MSVC is shipped too. Linux, Windows and
 macOS.
 
 [Getting started](docs/user/getting-started.md) explains each line.

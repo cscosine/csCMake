@@ -163,8 +163,8 @@ cs_deployment(app TARGETS myApp sample FILES data/input.png DESTINATION share/my
 
 The normal install also makes `deploy/app-Release/`: the executables, the shared libraries of the project and of the
 other packages they use (OpenCV, Qt, ... from the workspace, never the copies of the system), the data. Then it checks
-the folder: a library not found, or one of the system loaded instead of the shipped copy, fails the install. On Linux,
-`system-requirements.txt` lists what the machine needs from the system, as an `apt install` line; on Windows, the C++
+the folder: a library not found, or one of the system loaded instead of the shipped copy, fails the install. Its
+`README.md` says what the machine needs; on Linux, `install-system-packages.sh` installs it; on Windows, the C++
 runtime of MSVC is shipped too. Nothing of it goes to the installed package. Linux, Windows and macOS.
 ```
 
@@ -219,6 +219,7 @@ user/getting-started
 user/targets
 user/dependencies
 user/install
+user/samples
 user/build-configurations
 user/compile-profiles
 user/quality

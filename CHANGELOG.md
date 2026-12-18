@@ -5,9 +5,18 @@ package, the documentation): GitHub Releases of this repository. How a release i
 [Releasing](docs/contributing/releasing.md). What a project can rely on between releases:
 [Compatibility](docs/user/compatibility.md).
 
-## v1.4.1 (unreleased)
+## v2.0.0 (unreleased)
 
-- No change for the projects yet: the shared files of cs-project-template v2.0.0 (`setup.sh` installs with uv).
+- **Changed, breaking: a deployment says what to install with `README.md` and, on Linux,
+  `install-system-packages.sh`**, instead of `system-requirements.txt`, which is gone. The script installs the Debian
+  packages of the libraries of the system the deployment needs, without those another one of them brings
+  (`apt-get install --no-install-recommends`, with `sudo` when not root; its arguments go to `apt-get`, e.g. `--yes`),
+  and warns on another system release. `README.md`, on every system: the programs, what the machine needs (Linux: the
+  command by hand and the libraries; Windows with `MSVC_RUNTIME OFF`: the Visual C++ Redistributable; macOS: its oldest
+  version). What to change in a project: what reads `system-requirements.txt` runs the script; a `README.md` of the
+  project at the top of a deployment fails, it goes in a folder or has another name.
+- **New: the page [The sample of a library](docs/user/samples.md)**: one folder added by the library and built alone
+  against its package.
 
 ## v1.4.0 (2026-12-16)
 

@@ -1,5 +1,5 @@
-# Ship the shared libraries of other packages a deployment needs, check the deployment and, on Linux, write what it
-# needs from the system (csDeployment.cmake; Linux, Windows, macOS). Included by the install rule of the component
+# Ship the shared libraries of other packages a deployment needs, check the deployment and write what it needs from the
+# machine (csDeployment.cmake; Linux, Windows, macOS). Included by the install rule of the component
 # cs_deploy_<name>, after the binaries and the plugins of the project: runs in the install script, CMAKE_INSTALL_PREFIX
 # is the folder of the deployment.
 #
@@ -15,12 +15,14 @@
 #    * not shadowed: every library the deployment ships resolves to its copy in the deployment, never to another one of
 #      the same name (e.g. the Qt of the system); never a debug C runtime of MSVC (not redistributable);
 #    * complete: every library they need, but the ones of the system (and what those need), is in the deployment.
-# 3. Linux: the report, system-requirements.txt in the deployment, the libraries of the system it needs, with their
-#    Debian packages (dpkg-query, when there) and the apt install line.
+# 3. The instructions (csDeploymentInstructions.cmake): README.md in the deployment and, on Linux,
+#    install-system-packages.sh, the Debian packages of the libraries of the system it needs (dpkg-query, when there).
 #
 # The install script sets no policies: the ones of csCMake here (include() scopes them to this file, and the functions
 # keep them where they are called).
 cmake_policy(VERSION 3.31)
+
+include("${CMAKE_CURRENT_LIST_DIR}/csDeploymentInstructions.cmake")
 
 # Set pre_out to the regular expressions of the names of the libraries of the system (matched on the name in the
 # depending file: lowercase on Windows) and post_out to the ones of their paths, on platform (Linux, Windows, Darwin):
@@ -51,18 +53,19 @@ function(_cs_deployment_system_regexes platform pre_out post_out)
   set(${post_out} "${post}" PARENT_SCOPE)
 endfunction()
 
-# Make the deployment name in the configuration config: ship the closure, check the deployment, write the report.
+# Make the deployment name in the configuration config: ship the closure, check the deployment, write its instructions.
 #
 # Arguments: NAME, CONFIG, PLATFORM (Linux, Windows, Darwin), LIBDIR (the folder of the shipped libraries in the
 # deployment, relative: bin on Windows), BUILD_EXECUTABLES / BUILD_LIBRARIES / BUILD_MODULES (the binaries of the
 # project, in the build tree), EXECUTABLES / LIBRARIES / MODULES (the same, in the deployment, relative), BINDIR (the
-# folder of the executables, relative), DIRECTORIES (Windows: the folders of the DLLs), EXCLUDE_REGEXES (never shipped).
+# folder of the executables, relative), DIRECTORIES (Windows: the folders of the DLLs), EXCLUDE_REGEXES (never shipped),
+# PROJECT (its name and version), NEEDS (Windows, macOS: what the machine must have), both for the instructions.
 function(_cs_deployment_closure)
   cmake_parse_arguments(
     PARSE_ARGV 0
     arg
     ""
-    "NAME;CONFIG;PLATFORM;LIBDIR;BINDIR"
+    "NAME;CONFIG;PLATFORM;LIBDIR;BINDIR;PROJECT;NEEDS"
     "BUILD_EXECUTABLES;BUILD_LIBRARIES;BUILD_MODULES;EXECUTABLES;LIBRARIES;MODULES;DIRECTORIES;EXCLUDE_REGEXES"
   )
   set(prefix "${CMAKE_INSTALL_PREFIX}")
@@ -79,6 +82,7 @@ function(_cs_deployment_closure)
   list(LENGTH externals count)
   message(STATUS "[cs_deploy_${arg_NAME}] ${arg_CONFIG}: ${count} libraries of other packages shipped")
 
+  set(programs ${arg_EXECUTABLES})
   list(TRANSFORM arg_EXECUTABLES PREPEND "${prefix}/")
   list(TRANSFORM arg_LIBRARIES PREPEND "${prefix}/")
   list(TRANSFORM arg_MODULES PREPEND "${prefix}/")
@@ -105,9 +109,16 @@ function(_cs_deployment_closure)
     STATUS
     "[cs_deploy_${arg_NAME}] ${arg_CONFIG}: checked, every library resolves in the deployment or the system"
   )
-  if(arg_PLATFORM STREQUAL "Linux")
-    _cs_deployment_write_report(${arg_NAME} ${arg_CONFIG} "${prefix}" "${system_libraries}")
-  endif()
+  _cs_deployment_write_instructions(
+    "${prefix}"
+    NAME ${arg_NAME}
+    CONFIG ${arg_CONFIG}
+    PLATFORM ${arg_PLATFORM}
+    PROJECT "${arg_PROJECT}"
+    NEEDS "${arg_NEEDS}"
+    EXECUTABLES ${programs}
+    SYSTEM_LIBRARIES ${system_libraries}
+  )
 endfunction()
 
 # Set out to the binaries arguments of file(GET_RUNTIME_DEPENDENCIES): EXECUTABLES, LIBRARIES, MODULES (the empty ones
@@ -308,77 +319,4 @@ function(_cs_deployment_check_shadowed name real_prefix binaries out)
   endforeach()
   list(REMOVE_DUPLICATES system_libraries)
   set(${out} "${system_libraries}" PARENT_SCOPE)
-endfunction()
-
-# Write system-requirements.txt in the deployment in prefix: the libraries of the system it needs (files), each with
-# its Debian package, and the apt install line of the packages (without dpkg-query: the libraries only).
-function(_cs_deployment_write_report name config prefix files)
-  _cs_deployment_packages("${files}" packages)
-  set(lines "")
-  set(names "")
-  foreach(file package IN ZIP_LISTS files packages)
-    cmake_path(GET file FILENAME file_name)
-    list(APPEND lines "${file_name} ${file} ${package}")
-    if(NOT package STREQUAL "-")
-      list(APPEND names ${package})
-    endif()
-  endforeach()
-  list(SORT lines)
-  list(REMOVE_DUPLICATES names)
-  list(SORT names)
-  list(JOIN lines "\n" text)
-  list(JOIN names " " install)
-  set(apt "# Debian packages (dpkg-query not found: unknown)")
-  if(names)
-    set(apt "apt install ${install}")
-  endif()
-  file(
-    WRITE "${prefix}/system-requirements.txt"
-    "# The libraries of the system the deployment ${name} (${config}) needs, not shipped: the machine running it\n"
-    "# needs them (the same system release). Install them with:\n"
-    "${apt}\n"
-    "#\n"
-    "# library, path on the build machine, Debian package\n"
-    "${text}\n"
-  )
-endfunction()
-
-# Set out to the Debian package of each file of files (in the same order; - when unknown), from dpkg-query -S: the
-# path, its real path, each with and without the leading /usr (merged /usr).
-function(_cs_deployment_packages files out)
-  find_program(dpkg_query dpkg-query)
-  if(dpkg_query AND files)
-    set(candidates "")
-    foreach(file IN LISTS files)
-      file(REAL_PATH "${file}" real)
-      foreach(path IN ITEMS "${file}" "${real}")
-        string(REGEX REPLACE "^/usr/" "/" without_usr "${path}")
-        list(APPEND candidates "${without_usr}" "/usr${without_usr}")
-      endforeach()
-    endforeach()
-    list(REMOVE_DUPLICATES candidates)
-    execute_process(COMMAND "${dpkg_query}" -S ${candidates} OUTPUT_VARIABLE output ERROR_QUIET)
-    # lines "<package>[:<arch>][, <package>...]: <path>" (and "diversion by ...", skipped)
-    string(REGEX MATCHALL "[^\n]+" output_lines "${output}")
-    foreach(line IN LISTS output_lines)
-      if(NOT line MATCHES "^diversion " AND line MATCHES "^([^:, ]+).*: (/.*)$")
-        set("package_of_${CMAKE_MATCH_2}" "${CMAKE_MATCH_1}")
-      endif()
-    endforeach()
-  endif()
-  set(result "")
-  foreach(file IN LISTS files)
-    file(REAL_PATH "${file}" real)
-    set(package "-")
-    foreach(path IN ITEMS "${file}" "${real}")
-      string(REGEX REPLACE "^/usr/" "/" without_usr "${path}")
-      foreach(candidate IN ITEMS "${without_usr}" "/usr${without_usr}")
-        if(package STREQUAL "-" AND DEFINED "package_of_${candidate}")
-          set(package "${package_of_${candidate}}")
-        endif()
-      endforeach()
-    endforeach()
-    list(APPEND result "${package}")
-  endforeach()
-  set(${out} "${result}" PARENT_SCOPE)
 endfunction()

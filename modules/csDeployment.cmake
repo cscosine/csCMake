@@ -66,9 +66,12 @@ include(GNUInstallDirs)
 #   scanned again with their own RPATH and the system folders only (Windows: and the folder of the executables): every
 #   library they need is in the deployment or a library of the system, every library it ships resolves to its copy,
 #   never to a library of the system of the same name, and none is a debug C runtime of MSVC (not redistributable: a
-#   Debug deployment fails on Windows). Last, on Linux, ``system-requirements.txt`` in the deployment lists the
-#   libraries of the system it needs, with their Debian packages and the ``apt install`` line: the machine running the
-#   deployment needs them (the same system release).
+#   Debug deployment fails on Windows). Last, ``README.md`` in the deployment says its programs and what the machine
+#   running it needs and, on Linux, ``install-system-packages.sh`` installs it: the Debian packages of the libraries of
+#   the system it needs (the same system release; ``apt-get install --no-install-recommends``, with ``sudo`` when not
+#   root; the arguments of the script go to it, e.g. ``--yes``), without those another one of them brings. Without
+#   ``dpkg-query`` at the build, ``README.md`` lists the libraries only. A ``README.md`` of the project at the top of
+#   the deployment fails: another name, or a folder.
 #
 #   At the end of the top folder of the build, ``cs-deployments.json`` in the top build folder lists the deployments
 #   of the build: their projects, build targets, configurations, targets and folders.
@@ -130,7 +133,8 @@ include(GNUInstallDirs)
 #   ``MSVC_RUNTIME``
 #     Windows with MSVC: ``ON`` (default) ships the C++ runtime of MSVC (``vcruntime``, ``msvcp``, ... DLLs, from the
 #     redistributable of the compiler, :module:`InstallRequiredSystemLibraries`) next to the executables; ``OFF``: the
-#     machine running the deployment needs the Visual C++ Redistributable. Given once, as ``CONFIGS``.
+#     machine running the deployment needs the Visual C++ Redistributable (its ``README.md`` says so). Given once, as
+#     ``CONFIGS``.
 #
 #   :Reads: :variable:`CSCMAKE_NAMESPACE`, :variable:`CSCMAKE_DEPLOY_DIR`, :variable:`CSCMAKE_DEPLOY_ON_INSTALL`
 #   :Writes: :prop_gbl:`CSCMAKE_<namespace>_DEPLOYMENTS`, :prop_gbl:`CSCMAKE_DEPLOYMENT_<name>_NAMESPACE`,
@@ -532,6 +536,7 @@ endfunction()
 #
 # Reads:
 #
+# * variable CSCMAKE_NAMESPACE, PROJECT_VERSION
 # * global property CSCMAKE_DEPLOYMENT_<name>_EXCLUDE_REGEXES, CSCMAKE_DEPLOYMENT_<name>_DIRECTORIES
 function(_cs_deployment_add_closure name targets)
   if(CMAKE_CROSSCOMPILING OR NOT CMAKE_SYSTEM_NAME MATCHES "^(Linux|Windows|Darwin)$")
@@ -549,6 +554,8 @@ function(_cs_deployment_add_closure name targets)
   endif()
   set(call "_cs_deployment_closure(NAME ${name} CONFIG $<CONFIG> PLATFORM ${CMAKE_SYSTEM_NAME}")
   string(APPEND call " LIBDIR [==[${libdir}]==] BINDIR [==[${CMAKE_INSTALL_BINDIR}]==]")
+  _cs_deployment_needs(${name} needs)
+  string(APPEND call " PROJECT [==[${CSCMAKE_NAMESPACE} ${PROJECT_VERSION}]==] NEEDS [==[${needs}]==]")
   _cs_deployment_closure_binaries("${targets}" "${libdir}" binaries)
   string(APPEND call "${binaries}")
   # the plugins, recorded by their install rules (_cs_deployment_add_plugin)
@@ -569,6 +576,30 @@ function(_cs_deployment_add_closure name targets)
     COMPONENT cs_deploy_${name}
     EXCLUDE_FROM_ALL
   )
+endfunction()
+
+# Set out to what the machine running the deployment name must have, a sentence of its README.md: on Windows and macOS
+# (Linux: the packages, known once it is made).
+#
+# Reads:
+#
+# * variable CMAKE_OSX_DEPLOYMENT_TARGET
+# * global property CSCMAKE_DEPLOYMENT_<name>_MSVC_RUNTIME
+function(_cs_deployment_needs name out)
+  set(needs "Nothing to install.")
+  get_property(msvc_runtime GLOBAL PROPERTY CSCMAKE_DEPLOYMENT_${name}_MSVC_RUNTIME)
+  if(APPLE AND CMAKE_OSX_DEPLOYMENT_TARGET)
+    set(needs "macOS ${CMAKE_OSX_DEPLOYMENT_TARGET} or newer (${CMAKE_SYSTEM_PROCESSOR}). Nothing to install.")
+  elseif(MSVC AND msvc_runtime STREQUAL "OFF")
+    string(
+      CONCAT needs
+      "The Microsoft Visual C++ Redistributable (${CMAKE_SYSTEM_PROCESSOR}): "
+      "<https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist>."
+    )
+  elseif(MSVC)
+    set(needs "Nothing to install: the C++ runtime of MSVC is in the folder.")
+  endif()
+  set(${out} "${needs}" PARENT_SCOPE)
 endfunction()
 
 # Set out to the arguments of _cs_deployment_closure for the targets: BUILD_<kind> (their build-tree files) and <kind>
