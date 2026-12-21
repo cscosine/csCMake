@@ -1,0 +1,35 @@
+{
+    "version": 10,
+    "buildPresets": [
+        {
+            "name": "build-configuration-debug",
+            "hidden": true,
+            "configuration": "Debug"
+        },
+        {
+            "name": "build-configuration-release",
+            "hidden": true,
+            "configuration": "Release"
+        },
+        {
+            "name": "build-configuration-relWithDebInfo",
+            "hidden": true,
+            "configuration": "RelWithDebInfo"
+        },
+        {
+            "name": "build-configuration-paranoid",
+            "hidden": true,
+            "configuration": "Paranoid"
+        },
+        {
+            "name": "build-configuration-coverage",
+            "hidden": true,
+            "configuration": "Coverage"
+        },
+        {
+            "name": "build-configuration-sanitize",
+            "hidden": true,
+            "configuration": "Sanitize"
+        }
+    ]
+}

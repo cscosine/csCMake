@@ -1,0 +1,18 @@
+# smoke test: standalone layout, the workspace inside the project
+#
+# * <project>/_csw/src/csCMake, build and install folders in <project>/_csw
+# * presets/layout/standalone-short.json (see tests/smoke/README.md)
+cmake_minimum_required(VERSION 3.31)
+project(csSmokeStandalone VERSION 1.0.0 LANGUAGES CXX)
+
+include(csCMake)
+
+cs_initialize_project(
+  NAMESPACE csSmokeStandalone
+  CXX_STANDARD 17
+  DEFAULT_CONFIG Debug Release Paranoid
+  DEFAULT_CONFIG_MAPPED RelWithDebInfo
+  MAPPED_TO "RelWithDebInfo,Release,"
+)
+
+add_subdirectory(csSmokeStandalone)

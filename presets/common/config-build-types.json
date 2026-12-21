@@ -1,0 +1,77 @@
+{
+    "version": 10,
+    "configurePresets": [
+        {
+            "name": "cmake-configure-build-type-debug",
+            "displayName": "CMake Build Type Debug",
+            "description": "A CMake Preset for Debug build type for single config generators",
+            "hidden": true,
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug"
+            },
+            "environment": {
+                "CSCMAKE_CSV1_SINGLE_CONFIG_SUB_DIR": "debug"
+            }
+        },
+        {
+            "name": "cmake-configure-build-type-release",
+            "displayName": "CMake Build Type Release",
+            "description": "A CMake Preset for Release build type for single config generators",
+            "hidden": true,
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release"
+            },
+            "environment": {
+                "CSCMAKE_CSV1_SINGLE_CONFIG_SUB_DIR": "release"
+            }
+        },
+        {
+            "name": "cmake-configure-build-type-relWithDebInfo",
+            "displayName": "CMake Build Type RelWithDebInfo",
+            "description": "A CMake Preset for RelWithDebInfo build type for single config generators",
+            "hidden": true,
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "RelWithDebInfo"
+            },
+            "environment": {
+                "CSCMAKE_CSV1_SINGLE_CONFIG_SUB_DIR": "relWithDebInfo"
+            }
+        },
+        {
+            "name": "cmake-configure-build-type-paranoid",
+            "displayName": "CMake Build Type Paranoid",
+            "description": "A CMake Preset for Paranoid build type for single config generators",
+            "hidden": true,
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Paranoid"
+            },
+            "environment": {
+                "CSCMAKE_CSV1_SINGLE_CONFIG_SUB_DIR": "paranoid"
+            }
+        },
+        {
+            "name": "cmake-configure-build-type-coverage",
+            "displayName": "CMake Build Type Coverage",
+            "description": "A CMake Preset for Coverage build type for single config generators",
+            "hidden": true,
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Coverage"
+            },
+            "environment": {
+                "CSCMAKE_CSV1_SINGLE_CONFIG_SUB_DIR": "coverage"
+            }
+        },
+        {
+            "name": "cmake-configure-build-type-sanitize",
+            "displayName": "CMake Build Type Sanitize",
+            "description": "A CMake Preset for Sanitize build type for single config generators",
+            "hidden": true,
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Sanitize"
+            },
+            "environment": {
+                "CSCMAKE_CSV1_SINGLE_CONFIG_SUB_DIR": "sanitize"
+            }
+        }
+    ]
+}

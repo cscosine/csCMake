@@ -1,0 +1,119 @@
+#.rst:
+# csTargetSources
+# ---------------
+#
+# The sources of the targets, and the ones installed with them (headers).
+#
+# Commands
+# ^^^^^^^^
+include_guard(GLOBAL)
+include(modules/csDebug)
+
+#.rst:
+# .. command:: cs_target_sources
+#
+#   Add sources to a target, like :command:`target_sources`, and queue the ones to install with it.
+#
+#   .. code-block:: cmake
+#
+#     cs_target_sources(<target>
+#       [PRIVATE|PUBLIC|INTERFACE <file>...]
+#       [PRIVATE_INSTALL|PUBLIC_INSTALL|INTERFACE_INSTALL <file>...]
+#       [PRIVATE_INSTALL_ABSOLUTE_PATH|PUBLIC_INSTALL_ABSOLUTE_PATH|INTERFACE_INSTALL_ABSOLUTE_PATH <file>...])
+#
+#   Every file is a source of the target in the build tree, with the given scope (a relative path is relative to the
+#   current folder). Headers do not need to be ``PUBLIC``: ``PRIVATE`` and ``PRIVATE_INSTALL`` are usual.
+#
+#   ``<target>``
+#     A target of the project.
+#
+#   ``PRIVATE``, ``PUBLIC``, ``INTERFACE``
+#     Sources, as in :command:`target_sources`.
+#
+#   ``PRIVATE_INSTALL``, ``PUBLIC_INSTALL``, ``INTERFACE_INSTALL``
+#     Sources installed with the target by :command:`cs_install_target` (usually headers, relative to the current
+#     folder), keeping their path relative to the folder of :command:`cs_initialize_project`.
+#
+#   ``PRIVATE_INSTALL_ABSOLUTE_PATH``, ``PUBLIC_INSTALL_ABSOLUTE_PATH``, ``INTERFACE_INSTALL_ABSOLUTE_PATH``
+#     Sources given by absolute path (e.g. generated headers), installed with the target in the include folder of the
+#     current folder.
+#
+#   :Reads: :variable:`CMAKE_CURRENT_SOURCE_DIR`
+#   :Writes: :prop_tgt:`CSCMAKE_SOURCES_TO_INSTALL`, :prop_tgt:`CSCMAKE_SOURCES_TO_INSTALL_ABSOLUTE`
+function(cs_target_sources target_name)
+  _cs_message_context(cs_target_sources)
+  list(JOIN ARGN " " sources)
+  message(DEBUG "${CSCMAKE_NAMESPACE}: ${target_name} sources ${sources}")
+
+  # split arguments in groups according to keywords
+  set(
+    keywords
+    PRIVATE
+    PUBLIC
+    INTERFACE
+    PRIVATE_INSTALL
+    PUBLIC_INSTALL
+    INTERFACE_INSTALL
+    PRIVATE_INSTALL_ABSOLUTE_PATH
+    PUBLIC_INSTALL_ABSOLUTE_PATH
+    INTERFACE_INSTALL_ABSOLUTE_PATH
+  )
+  cmake_parse_arguments(arg "" "" "${keywords}" ${ARGN})
+
+  # each scope: its sources, then the ones installed (relative to the current folder, or by absolute path)
+  foreach(base_type IN ITEMS PRIVATE PUBLIC INTERFACE)
+    set(build_paths "")
+    foreach(group IN ITEMS ${base_type} ${base_type}_INSTALL ${base_type}_INSTALL_ABSOLUTE_PATH)
+      foreach(file_path IN LISTS arg_${group})
+        # absolute: CMake rejects relative paths in the INTERFACE_SOURCES of PUBLIC / INTERFACE ones
+        cmake_path(ABSOLUTE_PATH file_path BASE_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}" OUTPUT_VARIABLE build_path)
+        list(APPEND build_paths "$<BUILD_INTERFACE:${build_path}>")
+      endforeach()
+    endforeach()
+    if(build_paths)
+      target_sources(${target_name} ${base_type} ${build_paths})
+    endif()
+    foreach(file_path IN LISTS arg_${base_type}_INSTALL)
+      _cs_add_to_target_property_unique_value(${target_name} CSCMAKE_SOURCES_TO_INSTALL "${file_path}")
+    endforeach()
+    foreach(file_path IN LISTS arg_${base_type}_INSTALL_ABSOLUTE_PATH)
+      _cs_add_to_target_property_unique_value(${target_name} CSCMAKE_SOURCES_TO_INSTALL_ABSOLUTE "${file_path}")
+    endforeach()
+  endforeach()
+endfunction()
+
+# Return the sources of a target installed with it, relative to its folder.
+#
+# Reads:
+#
+# * target property CSCMAKE_SOURCES_TO_INSTALL
+function(_cs_get_target_sources_to_install target_name output_variable_name)
+  # empty when the property is not set
+  get_property(list_values TARGET ${target_name} PROPERTY CSCMAKE_SOURCES_TO_INSTALL)
+  set(${output_variable_name} "${list_values}" PARENT_SCOPE)
+endfunction()
+
+# Return the sources of a target installed with it, given by absolute path.
+#
+# Reads:
+#
+# * target property CSCMAKE_SOURCES_TO_INSTALL_ABSOLUTE
+function(_cs_get_target_sources_to_install_absolute_path target_name output_variable_name)
+  # empty when the property is not set
+  get_property(list_values TARGET ${target_name} PROPERTY CSCMAKE_SOURCES_TO_INSTALL_ABSOLUTE)
+  set(${output_variable_name} "${list_values}" PARENT_SCOPE)
+endfunction()
+
+#.rst:
+# Target properties
+# ^^^^^^^^^^^^^^^^^
+#
+# .. prop_tgt:: CSCMAKE_SOURCES_TO_INSTALL
+#
+#   The sources of the target installed with it (``*_INSTALL`` of :command:`cs_target_sources`), relative to the
+#   folder of the target.
+#
+# .. prop_tgt:: CSCMAKE_SOURCES_TO_INSTALL_ABSOLUTE
+#
+#   The sources of the target installed with it, given by absolute path (``*_INSTALL_ABSOLUTE_PATH`` of
+#   :command:`cs_target_sources`).

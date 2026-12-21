@@ -1,0 +1,144 @@
+# Mixed file. Owned by the project: [project] and its sub-tables, and every table after the
+# "project" marker at the end. Owned by the project template (cs-project-template, change it there): [build-system]
+# and the tables between the "template" markers. Never edit a template line here: `copier update` keeps the project
+# lines and replaces the template ones.
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cscmake"
+version = "1.0.0"
+description = "CMake for families of C++ projects: targets, packages, presets for every platform"
+authors = [
+  { name = "cscosine-dev", email = "cscosine@gmail.com" }
+]
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+# runtime: standard library only
+dependencies = []
+
+[project.scripts]
+cscmake-generate-presets = "cscmake.presets.generate:main"
+cscmake-update-cmake-inventory = "cscmake.devtools.cmake_inventory:main"
+cscmake-check-docs = "cscmake.devtools.check_docs:main"
+cscmake-release = "cscmake.devtools.release:main"
+
+[project.optional-dependencies]
+# the smoke tests (tests/smoke/run_smoke.py): cscmake-lint of the installed package configs; the same pin as the hooks
+# `rev:` in .pre-commit-config.yaml
+# clang-tidy of the target tidy (its tests, the quality workflows of csSmokeBase): the version the cs-project-template
+# pins, the rules measured on it
+smoke = [
+    "cs-pre-commit-hooks @ git+https://github.com/cscosine/cs-pre-commit-hooks@v1.0.0",
+    "clang-tidy==20.1.0",
+]
+dev = [
+    # template: the tools of .pre-commit-config.yaml and the tests
+    "pytest>=9",
+    "pytest-cov>=7",
+    "mypy>=1.20",
+    "ruff>=0.15",
+    "pre-commit>=4",
+    "import-linter[ui]>=2.11",
+    "types-PyYAML",
+    "copier>=9.4",
+    # project: below
+    # the CMake hooks of cscosine (gersemi with the cs_* signatures, cscmake-lint), as the smoke tests use them
+    "cscmake[smoke]",
+    # documentation (Sphinx, CMake domain, Markdown pages)
+    "sphinx>=8.1",
+    "sphinxcontrib-moderncmakedomain>=3.29",
+    "myst-parser>=4.0",
+    "sphinxcontrib-mermaid>=1.0",
+    "furo>=2024.8.6",
+    "sphinx-design>=0.6.1",
+]
+
+# === template: begin =================================================================================================
+
+[tool.setuptools.packages.find]
+where = ["src"]
+exclude = ["tests", "tests.*"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+# E, W: pycodestyle; F: pyflakes; I: import sorting; B: bugbear; UP: pyupgrade; SIM: simplifications;
+# N: PEP 8 naming; C4: comprehensions
+select = ["E", "F", "I", "B", "UP", "SIM", "N", "C4", "W"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.mypy]
+mypy_path = "src"
+# the csorchestrator workspaces, at any depth
+exclude = "(^|/)_csw/"
+python_version = "3.11"
+# strict: no implicit Any, strict optional, unused ignores reported
+strict = true
+# third-party libraries without type hints
+ignore_missing_imports = true
+# src/ is the package root: no guessing
+explicit_package_bases = true
+namespace_packages = true
+
+[[tool.mypy.overrides]]
+module = "tests.*"
+disallow_untyped_defs = false
+check_untyped_defs = true
+disallow_untyped_decorators = false
+
+[tool.pytest.ini_options]
+# markers and the --run-* options: conftest.py
+testpaths = ["tests"]
+norecursedirs = ["_csw", "*.egg-info", ".git", "__pycache__"]
+pythonpath = ["src"]
+addopts = ["-ra", "--strict-markers"]
+
+# === template: end ===================================================================================================
+
+# --- project ---
+
+# ===============================
+# coverage
+# ===============================
+
+[tool.coverage.run]
+branch = true
+source = ["cscmake"]
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 100
+# unreachable by design: the script entry points, and the exhaustiveness checks of the match statements
+exclude_also = [
+    "if __name__ == .__main__.:",
+    "case _:\\n\\s*assert_never\\(",
+]
+
+# ===============================
+# import linter
+# ===============================
+
+[tool.importlinter]
+root_package = "cscmake"
+
+[[tool.importlinter.contracts]]
+name = "high level layers"
+type = "layers"
+layers = ["presets | devtools"]
+containers = ["cscmake"]
+exhaustive = true
+
+[[tool.importlinter.contracts]]
+name = "presets layers"
+type = "layers"
+layers = ["generate", "registry | render"]
+containers = ["cscmake.presets"]
+exhaustive = true
